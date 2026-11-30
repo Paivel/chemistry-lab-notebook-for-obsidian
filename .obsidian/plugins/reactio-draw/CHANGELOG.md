@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.3 — 2026-11-30
+- **Reactio Draw 1.15.5** (web version, `reactio/reactio.html` = `Reactio Draw.html` of the release's `ReactioDraw-Web.zip`; licence texts unchanged); the wrapper is unchanged. New for drawing in Obsidian since 1.15.2: a ChemDraw file whose reagents stand well apart from the arrow opens with its full reactant grid (1.15.5); a text is edited in place at its own size and width, and *Properties* tells whether a structure is chiral, achiral or meso (1.15.4); a compound changed in the reaction table loses a density that no longer fits (1.15.4). Desktop-app and add-in changes of 1.15.3–1.15.4 do not concern the plugin.
+- Checked: bridge test 16/16 in Chromium (IM_00, IM_1, IM_2 saved with the same Reactio record and CDXML as before, apart from label places); in Obsidian 1.15.1 with installers 1.15.1 (Electron 43) and 1.5.12 (Electron 28) the tab opens, keeps stereo (`C[C@@H](C(O)=O)N`) and opens `Files/IM_1.cdxml`. `update-reactio.mjs` keeps the repository's `LICENSE` as `reactio/LICENSE.txt`.
+
 ## 0.10.2 — 2026-11-14
 - **Fix: the Reactio Draw tab stayed empty with Obsidian installers that use Electron 28** (installers 1.5.12 and 1.6.3 among those tested, whatever the app version; the page's request ended in `ERR_BLOCKED_BY_CLIENT`). Obsidian refuses a frame created straight on an `app://` file address there, but lets an empty frame of its own go to it. The frame now starts empty and is pointed at the page once it is in the window; commands wait for the page's own load event, not the empty page's.
 - Checked in real Obsidian on Linux: installer 1.5.12 (Electron 28) with app 1.5.12 and with app 1.15.1, installers 1.6.3, 1.6.7 and 1.8.10 (Electron 28, 30, 34) with app 1.15.1, and Obsidian 1.15.1 (Electron 43): the tab opens, a drawing keeps its stereo in SMILES, and `IM_1.cdxml` opens with its stereo. Before the fix the tab stayed empty with the two Electron 28 installers.
