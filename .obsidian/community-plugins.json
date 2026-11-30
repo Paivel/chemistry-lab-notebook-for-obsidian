@@ -7,14 +7,12 @@
   "completed-task-display",
   "obsidian-paste-image-rename",
   "cmdr",
-  "obsidian-reminder-plugin",
   "obsidian-tasks-plugin",
   "chronology-custom",
   "kanban-day-planner",
   "telegram-tlc-image",
   "obsidian-meta-bind-plugin",
   "table-checkbox-renderer",
-  "webpage-html-export",
   "clear-unused-images-plus",
   "auto-view-mode",
   "obsidian-kanban",
@@ -24,5 +22,6 @@
   "cdx-scheme-image",
   "nmr-downloader",
   "template-guard",
-  "reactio-draw"
+  "reactio-draw",
+  "eln-archive-export"
 ]

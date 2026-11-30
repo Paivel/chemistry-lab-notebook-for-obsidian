@@ -18,12 +18,11 @@ The version column records the version included in this vault. Repository links 
 | obsidian-kanban | 2.0.51 | GPL-3.0 | https://github.com/community-archive/obsidian-kanban/releases/tag/2.0.51 | Obsidian Kanban contributors (created by Matthew Meyers; maintained by the Obsidian Community Archive). Unmodified: `main.js`, `manifest.json` and `styles.css` are the assets of the official 2.0.51 release. Source: `obsidian-kanban-2.0.51.zip` |
 | obsidian-meta-bind-plugin | 1.5.1 | GPL-3.0 | https://github.com/mProjectsCode/obsidian-meta-bind-plugin/releases/tag/1.5.1 | Moritz Jung / Meta Bind contributors. Source: `obsidian-meta-bind-plugin-1.5.1.zip` |
 | obsidian-paste-image-rename | 1.6.1 | MIT | https://github.com/reorx/obsidian-paste-image-rename | Copyright (c) 2022 Reorx |
-| obsidian-reminder-plugin | 1.4.3 | MIT | https://github.com/uphy/obsidian-reminder | Copyright (c) 2021 uphy |
+| obsidian-reminder-plugin | 1.4.3 | MIT | https://github.com/uphy/obsidian-reminder | Copyright (c) 2021 uphy. Off in the downloaded vault (kept as an example; turned on by the user) |
 | obsidian-tasks-plugin | 8.4.0 | MIT | https://github.com/obsidian-tasks-group/obsidian-tasks | Copyright (c) 2021 Clare Macrae, Ilyas Landikov and Martin Schenck |
 | quickadd | 2.29.0 | MIT | https://github.com/chhoumann/quickadd | Copyright (c) 2021 Christian Bager Bach Houmann |
 | table-checkbox-renderer | 1.0.2 | MIT | https://github.com/dannns/obsidian-table-checkbox-renderer | Copyright (c) 2025 Daniel Aguerrevere |
 | templater-obsidian | 2.25.1 | AGPL-3.0 | https://github.com/SilentVoid13/Templater/releases/tag/2.25.1 | SilentVoid / Templater contributors. Source: `Templater-2.25.1.zip` |
-| webpage-html-export | 1.9.2 | MIT | https://github.com/KosmosisDire/obsidian-webpage-export | Copyright (c) 2023 Nathan George |
 
 ## Libraries bundled inside plugins authored for this vault
 
@@ -59,6 +58,7 @@ The following plugins are authored by Pavel Sakharov and are distributed under t
 - `nmr-downloader`
 - `template-guard`
 - `open-files-directly` (off in the downloaded vault; turned on by the user)
+- `eln-archive-export` (ELN Archive Export; its `opener` folder holds the optional Windows file opener)
 - `reactio-draw` (the wrapper, `LICENSE` in its folder; Reactio Draw inside it is MPL-2.0, see above)
 
 ## Verification against upstream releases

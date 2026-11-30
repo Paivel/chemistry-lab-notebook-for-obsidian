@@ -14,7 +14,7 @@
 >
 > If a virus or hardware failure damages your files, they may be lost permanently. To prevent data loss, **back up your files to an external drive (SSD or USB flash drive) at least once a month**.
 >
-> A **backup reminder** is scheduled for the **first Sunday of every month at 9:00 AM**. You can adjust its frequency, date, and time in the [[Reminder]] note in the **Stat** folder.
+> A **backup reminder** (ELN Archive Export) appears on the **first Sunday of every month at 10:00**. **Back up now** saves a copy of the **Journal** that opens in any browser (with the original pictures, reaction and spectrum files) next to the vault folder; then copy it to an external drive. To keep templates and settings too, copy the whole vault folder. Frequency, time and folders: *Settings → ELN Archive Export*.
 
 For free file synchronization, you can use OneDrive or another cloud service.
 
@@ -176,6 +176,7 @@ To switch between Reading Mode and the current editing mode, press **Ctrl + E**.
 - You can export **all journal notes to PDF** at once. Click the Templater button in the left panel (see [[#Getting Started]]). Each button generates a report for a particular project. If your project does not yet have a button, follow the instructions in [[#Getting Started]].
   The button creates combined notes in the **Report** folder, with up to 150 reaction notes in each. Export each combined note to PDF; if you need a single file, merge the resulting PDFs. The limit of 150 notes per combined note keeps PDF export fast; with much larger notes the export may freeze.
   The reaction-note template ends with `<div style="page-break-after: always;"></div>`. In the PDF export this inserts a page break, so each reaction note starts on a new page, as in a paper laboratory notebook.
+- To keep a copy of the journal that opens in any browser without Obsidian, right-click a folder → **Freeze as HTML…** (ELN Archive Export): one HTML file, or a folder with one page per note and the original files. See [[Vault Components#ELN Archive Export]].
 - Alternatively, you can back up your journal by exporting the folder as one combined PDF or by exporting every note as a separate PDF. The first method is **much faster** but requires some manual steps.
 
 ![[Welcome note-24.png]]
