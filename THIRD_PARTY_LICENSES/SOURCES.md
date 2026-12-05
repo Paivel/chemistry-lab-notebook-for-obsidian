@@ -36,7 +36,7 @@ The version column records the version included in this vault. Repository links 
 
 | Component | Used in | License | Upstream source | Notes |
 | --- | --- | --- | --- | --- |
-| Reactio Draw 1.15.5 (web version, built unchanged into `main.js` and written by the plugin to `reactio/reactio.html` on first use; = `index.html` of the release, identical to `Reactio Draw.html` of `ReactioDraw-Web.zip`) | reactio-draw (loaded unchanged in an iframe; the wrapper only sends it commands; since plugin 0.9.0 the page is also built into `main.js`, unchanged) | MPL-2.0 (up to 1.14.1: AGPL-3.0-or-later) | https://github.com/Paivel/reactio-draw (tag `v1.15.5`, commit cf926bb; archived on Zenodo, DOI 10.5281/zenodo.23547490, which resolves to the latest version) | © 2026 the Reactio Draw authors. The MPL-2.0 covers Reactio Draw's own files, so the wrapper in the same `main.js` stays MIT. Its own third-party components (OpenChemLib, InChI, OPSIN, Octet Draw, ReShiki data, nmrshiftdb2 tables, ChEBI and Wikidata data and others) are listed in `.obsidian/plugins/reactio-draw/reactio/THIRD-PARTY-NOTICES.md`, with the license texts in `reactio/LICENSES/` |
+| Reactio Draw 1.16 (web version, built unchanged into `main.js` and written by the plugin to `reactio/reactio.html` on first use; = `index.html` of the release, identical to `Reactio Draw.html` of `ReactioDraw-Web.zip`) | reactio-draw (loaded unchanged in an iframe; the wrapper only sends it commands; since plugin 0.9.0 the page is also built into `main.js`, unchanged) | MPL-2.0 (up to 1.14.1: AGPL-3.0-or-later) | https://github.com/Paivel/reactio-draw (tag `v1.16`, commit 7605f36; archived on Zenodo, DOI 10.5281/zenodo.23547490, which resolves to the latest version) | © 2026 the Reactio Draw authors. The MPL-2.0 covers Reactio Draw's own files, so the wrapper in the same `main.js` stays MIT. Its own third-party components (OpenChemLib, InChI, OPSIN, Octet Draw, ReShiki data, nmrshiftdb2 tables, ChEBI and Wikidata data, Liberation fonts and others) are listed in `.obsidian/plugins/reactio-draw/reactio/THIRD-PARTY-NOTICES.md`, with the license texts in `reactio/LICENSES/` |
 
 ## CSS snippets
 
@@ -72,7 +72,7 @@ The complete corresponding upstream source of each copyleft component is include
 - `obsidian-kanban` (GPL-3.0): `obsidian-kanban-2.0.51.zip` (the source of the unmodified 2.0.51 release that is distributed).
 - `obsidian-meta-bind-plugin` (GPL-3.0): `obsidian-meta-bind-plugin-1.5.1.zip`.
 - `templater-obsidian` (AGPL-3.0): `Templater-2.25.1.zip`.
-- Reactio Draw (MPL-2.0, file-level copyleft): https://github.com/Paivel/reactio-draw, tag `v1.15.5` (the complete source, "Source code" archive of the release); the page itself is its source form.
+- Reactio Draw (MPL-2.0, file-level copyleft): https://github.com/Paivel/reactio-draw, tag `v1.16` (the complete source, "Source code" archive of the release); the page itself is its source form.
 - `chronology-custom` (MIT, source included for convenience): `obsidian-chronology-1.1.14.zip`.
 - `MCL Multi Column.css` and `MCL Wide Views.css` snippets (GPL-3.0): the distributed CSS files are themselves the source form; the upstream commits are recorded in the CSS snippets table above.
 - `embed-adjustments.css` snippet (GPL-2.0): `ITS-Theme-embed-adjustments-539a4a3.zip` (SCSS source and compiled CSS from upstream commit `539a4a34815444825f7afaa9e6669937ee5f8953`).
