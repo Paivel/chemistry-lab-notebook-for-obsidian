@@ -80,7 +80,7 @@ Full examples: [reaction note exported to PDF](docs/examples/reaction%20note%20e
 ## Installation
 
 1. Install [Obsidian](https://obsidian.md/) 1.14 or later (desktop app; several of the included community plugins — QuickAdd, Templater, Meta Bind, Dataview Serializer — do not run on versions before 1.13).
-2. Download `Chemistry-Lab-Notebook-vX.Y.Z.zip` from the latest release of this repository (*Releases* on the repository page; every release is also archived on Zenodo) and extract it to a local folder, OneDrive, or another synchronized location. *Code → Download ZIP* gives the same vault with changes not yet released.
+2. Download `Chemistry-Lab-Notebook-vX.Y.Z.zip` from the latest release of this repository (*Releases* on the repository page) and extract it to a local folder, OneDrive, or another synchronized location. *Code → Download ZIP* gives the same vault with changes not yet released.
 3. Open the extracted folder as an Obsidian vault.
 4. When prompted, trust the vault and enable the included community plugins.
 5. Optional: in *Settings → Community plugins*, turn on **Open Files Directly** once. It is off in the downloaded vault; when on, links to `.cdxml`, `.cdx` and `.mnova` files in `Files/` open in their program with one click instead of after Obsidian's question *Open file in another app?*.
