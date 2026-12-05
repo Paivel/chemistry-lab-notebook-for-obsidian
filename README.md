@@ -171,7 +171,7 @@ Everything else sent or forwarded to the bot (a photo without a chosen reaction,
 - `Welcome note.md` — illustrated user guide.
 - `Vault Components.md` — description of every script, CSS snippet, and plugin used in the vault.
 - `CHANGELOG.md` — what changed in each release; `docs/updating.md` — how to update an existing vault.
-- `.github/workflows/release.yml` — builds the two archives of a release when a version tag (`v1.0.0`) is pushed.
+- `.github/workflows/release.yml` — builds the two archives of a release when a version tag (such as `v1.0`) is pushed or a release is published on the repository page.
 
 ## License
 

@@ -9,7 +9,7 @@ authors:
     orcid: "https://orcid.org/0000-0001-7746-7387"
 license: MIT
 repository-code: "https://github.com/Paivel/chemistry-lab-notebook-for-obsidian"
-version: "1.0.0"
+version: "1.0"
 date-released: "2026-12-05"
 # For each release add version: "X.Y.Z" and date-released: "YYYY-MM-DD" here (the release workflow checks them).
 abstract: >-

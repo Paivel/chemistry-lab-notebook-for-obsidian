@@ -1,9 +1,9 @@
-# Release of the vault (after adding version and date-released to CITATION.cff and a "## v1.0.0" section to
-# CHANGELOG.md): push a tag such as v1.0.0, or publish a release with a new tag v1.0.0 on the repository page
+# Release of the vault (after adding version and date-released to CITATION.cff and a "## v1.0" section to
+# CHANGELOG.md): push a tag such as v1.0, or publish a release with a new tag v1.0 on the repository page
 # (Releases -> Draft a new release). Either way the two archives are built and attached, and the CHANGELOG section
 # becomes the release notes; Zenodo, when connected to this repository, archives the release and gives it a DOI.
-#   Chemistry-Lab-Notebook-v1.0.0.zip  the whole vault, for a new start
-#   Plugins-update-v1.0.0.zip          the notebook's own plugins without their settings, for an existing vault
+#   Chemistry-Lab-Notebook-v1.0.zip    the whole vault, for a new start
+#   Plugins-update-v1.0.zip            the notebook's own plugins without their settings, for an existing vault
 name: Release
 on:
   push:
