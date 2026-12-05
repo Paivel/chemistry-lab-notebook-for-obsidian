@@ -1,6 +1,6 @@
 # Changelog
 
-Each version of the vault is a GitHub release with two archives: `Chemistry-Lab-Notebook-vX.Y.Z.zip`, the whole vault for a new start, and `Plugins-update-vX.Y.Z.zip`, the notebook's own plugins without their settings for updating an existing vault (see [docs/updating.md](docs/updating.md)).
+Each version of the vault is a GitHub release with two archives: `Chemistry-Lab-Notebook-<version>.zip`, the whole vault for a new start, and `Plugins-update-<version>.zip`, the notebook's own plugins without their settings for updating an existing vault (see [docs/updating.md](docs/updating.md)).
 
 ## v1.0 — 2026-12-05
 
