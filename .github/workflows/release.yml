@@ -1,12 +1,15 @@
-# Release of the vault: push a tag such as v1.0.0 (after adding version and date-released to CITATION.cff and a
-# "## v1.0.0" section to CHANGELOG.md). GitHub then publishes two archives with the release; Zenodo, when connected
-# to this repository, archives the release and gives it a DOI.
+# Release of the vault (after adding version and date-released to CITATION.cff and a "## v1.0.0" section to
+# CHANGELOG.md): push a tag such as v1.0.0, or publish a release with a new tag v1.0.0 on the repository page
+# (Releases -> Draft a new release). Either way the two archives are built and attached, and the CHANGELOG section
+# becomes the release notes; Zenodo, when connected to this repository, archives the release and gives it a DOI.
 #   Chemistry-Lab-Notebook-v1.0.0.zip  the whole vault, for a new start
 #   Plugins-update-v1.0.0.zip          the notebook's own plugins without their settings, for an existing vault
 name: Release
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
 permissions:
   contents: write
 jobs:
@@ -37,6 +40,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          awk -v t="$GITHUB_REF_NAME" '$1 == "##" { p = ($2 == t); next } p' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" "Chemistry-Lab-Notebook-${GITHUB_REF_NAME}.zip" "Plugins-update-${GITHUB_REF_NAME}.zip" \
-            --title "Chemistry Lab Notebook ${GITHUB_REF_NAME}" --notes-file notes.md
+          tag="$GITHUB_REF_NAME"
+          awk -v t="$tag" '$1 == "##" { p = ($2 == t); next } p' CHANGELOG.md > notes.md
+          files=("Chemistry-Lab-Notebook-${tag}.zip" "Plugins-update-${tag}.zip")
+          if gh release view "$tag" > /dev/null 2>&1; then
+            # made on the repository page (or by the other trigger): attach the archives, set title and notes
+            gh release upload "$tag" "${files[@]}" --clobber
+            gh release edit "$tag" --title "Chemistry Lab Notebook ${tag}" --notes-file notes.md
+          else
+            gh release create "$tag" "${files[@]}" --title "Chemistry Lab Notebook ${tag}" --notes-file notes.md
+          fi
