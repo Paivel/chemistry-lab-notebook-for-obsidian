@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.3 — 2026-12-12
+The warnings of the Obsidian community directory's checks; archives are the same as before.
+- Node modules (`fs`, `path`, `crypto`, `child_process`) are loaded once at the top of the plugin instead of inside each function.
+- Waiting for rendered notes and for Dataview uses the window's timers (pop-out windows).
+- Links in archives are checked after removing spaces and control characters with a small function instead of a control-character regular expression (same result); one unnecessary escape removed; errors that are deliberately ignored are caught without an unused variable.
+
 ## 1.7.2 — 2026-12-12
 - Prepared for the Obsidian community directory (its automated review): the plugin's windows take their spacing from the new `styles.css` instead of styles set in code, the hidden 900-pixel rendering area too (class `eln-archive-host`); a link that is not in the archive keeps its text by moving the link's nodes, and a file card's icon is copied as nodes, not written as HTML text. Archives are the same as before.
 - Manifest author and the LICENSE copyright line name Pavel Sakharov.

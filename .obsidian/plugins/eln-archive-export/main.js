@@ -12,6 +12,15 @@
  * Desktop only (uses Node fs). No network. MIT licence.
  */
 const obsidian = require('obsidian');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const childProcess = require('child_process');
+
+/** Electron's shell (show a file in Finder/Explorer); null where Electron is not available. */
+function electronShell() {
+  try { return require('electron').shell; } catch { return null; }
+}
 const { Plugin, Modal, Notice, Setting, PluginSettingTab, MarkdownRenderer, Component, TFile, TFolder } = obsidian;
 
 const DEFAULT_SETTINGS = {
@@ -97,7 +106,7 @@ function splitLink(link) {
 }
 
 function safeDecode(s) {
-  try { return decodeURIComponent(s); } catch (e) { return s; }
+  try { return decodeURIComponent(s); } catch { return s; }
 }
 
 function stripFrontmatter(md) {
@@ -125,7 +134,17 @@ function fmValue(v) {
   return String(v).replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2');
 }
 
-function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+/** The value without spaces and control characters (U+0000–U+0020, U+007F–U+009F), as browsers ignore them in URLs. */
+function stripControls(v) {
+  let out = '';
+  for (const c of String(v)) {
+    const k = c.charCodeAt(0);
+    if (k > 0x20 && (k < 0x7f || k > 0x9f)) out += c;
+  }
+  return out;
+}
+
+function sleep(ms) { return new Promise((r) => window.setTimeout(r, ms)); }
 
 /** Some plugins (Dataview) first show a placeholder and fill it in later. */
 function hasPlaceholders(el) {
@@ -141,12 +160,12 @@ function waitForQuiet(el, quietMs, maxMs) {
     const MO = (el.ownerDocument.defaultView || window).MutationObserver;
     let quiet = null;
     let finished = false;
-    const done = () => { if (finished) return; finished = true; obs.disconnect(); clearTimeout(quiet); clearTimeout(hard); resolve(); };
-    const check = () => { if (hasPlaceholders(el)) quiet = setTimeout(check, quietMs); else done(); };
-    const obs = new MO(() => { clearTimeout(quiet); quiet = setTimeout(check, quietMs); });
+    const done = () => { if (finished) return; finished = true; obs.disconnect(); window.clearTimeout(quiet); window.clearTimeout(hard); resolve(); };
+    const check = () => { if (hasPlaceholders(el)) quiet = window.setTimeout(check, quietMs); else done(); };
+    const obs = new MO(() => { window.clearTimeout(quiet); quiet = window.setTimeout(check, quietMs); });
     obs.observe(el, { subtree: true, childList: true, attributes: true, characterData: true });
-    quiet = setTimeout(check, quietMs);
-    const hard = setTimeout(done, maxMs);
+    quiet = window.setTimeout(check, quietMs);
+    const hard = window.setTimeout(done, maxMs);
   });
 }
 
@@ -175,7 +194,7 @@ async function collectCss(doc, embedFonts) {
   const chunks = [];
   const sheetText = (sheet, depth) => {
     let rules;
-    try { rules = sheet.cssRules; } catch (e) { return ''; }
+    try { rules = sheet.cssRules; } catch { return ''; }
     const base = sheet.href || doc.baseURI;
     let text = '';
     for (const r of Array.from(rules)) {
@@ -185,7 +204,7 @@ async function collectCss(doc, embedFonts) {
     }
     return text.replace(/url\((['"]?)([^'")]+)\1\)/g, (m, q, u) => {
       if (/^(data:|#)/.test(u)) return m;
-      try { return `url("${new URL(u, base).href}")`; } catch (e) { return m; }
+      try { return `url("${new URL(u, base).href}")`; } catch { return m; }
     });
   };
   for (const sheet of Array.from(doc.styleSheets)) {
@@ -205,7 +224,7 @@ async function collectCss(doc, embedFonts) {
         if (total + data.length > 40 * 1024 * 1024) break;
         total += data.length;
         css = css.split(`url("${u}")`).join(`url("${data}")`);
-      } catch (e) { /* leave absolute url */ }
+      } catch { /* leave absolute url */ }
     }
   }
   return `@layer obsidian {\n${css}\n}\n`.replace(/<\/style/gi, '<\\/style');
@@ -222,7 +241,7 @@ function safeJson(x) {
 
 async function sha256Source(text) {
   let b64;
-  try { b64 = require('crypto').createHash('sha256').update(text, 'utf8').digest('base64'); } catch (e) {
+  try { b64 = crypto.createHash('sha256').update(text, 'utf8').digest('base64'); } catch {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
   }
@@ -582,9 +601,6 @@ function openerUninstallCmd() {
 /* ------------------------------------------------------------------ IO (Node) */
 
 function createNodeIo(app, root) {
-  const fs = require('fs');
-  const path = require('path');
-  const crypto = require('crypto');
   const adapter = app.vault.adapter;
   const abs = (rel) => path.join(root, ...rel.split('/'));
   const vaultAbs = (p) => (adapter.getFullPath ? adapter.getFullPath(p) : path.join(adapter.getBasePath(), p));
@@ -606,7 +622,7 @@ function createNodeIo(app, root) {
       const dst = abs(rel);
       await mkdirFor(dst);
       await fs.promises.copyFile(src, dst);
-      try { const st = await fs.promises.stat(src); await fs.promises.utimes(dst, st.atime, st.mtime); } catch (e) { /* keep copy */ }
+      try { const st = await fs.promises.stat(src); await fs.promises.utimes(dst, st.atime, st.mtime); } catch { /* keep copy */ }
       return hashFile(dst);
     },
     async openStream(rel) {
@@ -679,13 +695,11 @@ function splitIndexHtml(label, parts, single, path) {
 
 function runReg(args) {
   return new Promise((resolve, reject) => {
-    require('child_process').execFile('reg', args, { windowsHide: true }, (err, stdout, stderr) => (err ? reject(new Error(String(stderr || err.message).trim())) : resolve()));
+    childProcess.execFile('reg', args, { windowsHide: true }, (err, stdout, stderr) => (err ? reject(new Error(String(stderr || err.message).trim())) : resolve()));
   });
 }
 
 function uniqueOutput(parent, base, ext) {
-  const fs = require('fs');
-  const path = require('path');
   let name = base + ext;
   for (let i = 2; fs.existsSync(path.join(parent, name)); i++) name = `${base} (${i})${ext}`;
   return path.join(parent, name);
@@ -736,7 +750,7 @@ class ArchiveExporter {
       this.resourceMap = new Map();
       for (const f of this.app.vault.getFiles()) {
         if (f.extension === 'md') continue;
-        try { this.resourceMap.set(safeDecode(this.app.vault.getResourcePath(f).split('?')[0]), f); } catch (e) { /* skip */ }
+        try { this.resourceMap.set(safeDecode(this.app.vault.getResourcePath(f).split('?')[0]), f); } catch { /* skip */ }
       }
     }
     return this.resourceMap.get(safeDecode(String(src).split('?')[0])) || null;
@@ -896,7 +910,7 @@ class ArchiveExporter {
       // only images that plugins drew in memory (blob:) are embedded; any other URL (file:, app:// outside
       // the vault …) is dropped, so a note cannot pull files from elsewhere on the computer into the archive
       if (src.startsWith('blob:')) {
-        try { img.setAttribute('src', await urlToDataUrl(src, 20 * 1024 * 1024, 'image/')); continue; } catch (e) { /* fall through */ }
+        try { img.setAttribute('src', await urlToDataUrl(src, 20 * 1024 * 1024, 'image/')); continue; } catch { /* fall through */ }
       }
       img.removeAttribute('src');
       img.setAttribute('alt', `[image not exported: ${src.slice(0, 80)}]`);
@@ -948,11 +962,11 @@ class ArchiveExporter {
     el.querySelectorAll('style').forEach((st) => { if (/<|@import/i.test(st.textContent || '')) st.remove(); });
     const URL_ATTRS = new Set(['href', 'xlink:href', 'src', 'action', 'formaction', 'data', 'poster', 'background', 'ping', 'codebase', 'cite', 'longdesc']);
     const ok = (v) => {
-      const t = String(v).replace(/[\u0000-\u0020\u007f-\u009f]/g, '');
+      const t = stripControls(v);
       if (t.startsWith(EMBED_TOKEN) || t.startsWith('#') || t === '') return true;
       if (/^(https?:|mailto:)/i.test(t)) return true;
       if (/^data:image\/(png|jpe?g|gif|webp|avif|bmp);/i.test(t)) return true;
-      return !/^[a-z][a-z0-9+.\-]*:/i.test(t); // relative link inside the archive
+      return !/^[a-z][a-z0-9+.-]*:/i.test(t); // relative link inside the archive
     };
     for (const n of Array.from(el.querySelectorAll('*'))) {
       for (const at of Array.from(n.attributes)) {
@@ -1136,7 +1150,7 @@ class ArchiveExporter {
       }
     } finally {
       host.remove();
-      if (stream) { try { await stream.write('\n<!-- export cancelled or failed: incomplete -->\n</main></div></body></html>'); await stream.close(); } catch (e) { /* ignore */ } }
+      if (stream) { try { await stream.write('\n<!-- export cancelled or failed: incomplete -->\n</main></div></body></html>'); await stream.close(); } catch { /* ignore */ } }
     }
     return { cancelled: this.cancelled, notes: this.index.length, files: this.copied.size, warnings: this.warnings, hashes: this.hashes };
   }
@@ -1146,7 +1160,7 @@ class ArchiveExporter {
     if (!dv || !dv.index || dv.index.initialized !== false) return;
     await new Promise((resolve) => {
       const ref = this.app.metadataCache.on('dataview:index-ready', () => { this.app.metadataCache.offref(ref); resolve(); });
-      setTimeout(resolve, 30000);
+      window.setTimeout(resolve, 30000);
     });
   }
 
@@ -1392,9 +1406,8 @@ class ProgressModal extends Modal {
       this.contentEl.createDiv({ cls: 'setting-item-description', text: `SHA-256: ${h}` });
     }
     this.cancelBtn.buttonEl.remove();
-    const shell = (() => { try { return require('electron').shell; } catch (e) { return null; } })();
+    const shell = electronShell();
     if (shell && !result.cancelled) {
-      const path = require('path');
       const start = isSingle ? outPath : path.join(outPath, 'index.html');
       const showFolder = () => (isSplit ? shell.openPath(outPath) : shell.showItemInFolder(isSingle ? outPath : outPath));
       if (this.isBackup) {
@@ -1588,8 +1601,6 @@ class ElnArchiveExportPlugin extends Plugin {
   /** Registers eln-open: for the current Windows user (HKCU, no admin): archives can then open .cdx/.cdxml/.mnova. */
   async installOpener() {
     if (process.platform !== 'win32') { new Notice('The file opener is for Windows.'); return; }
-    const fs = require('fs');
-    const path = require('path');
     const dir = path.join(process.env.LOCALAPPDATA, 'ELNArchive');
     const js = path.join(dir, 'eln-open.js');
     const wscript = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'wscript.exe');
@@ -1608,15 +1619,12 @@ class ElnArchiveExportPlugin extends Plugin {
 
   async uninstallOpener() {
     if (process.platform !== 'win32') { new Notice('The file opener is for Windows.'); return; }
-    const fs = require('fs');
-    const path = require('path');
-    try { await runReg(['delete', 'HKCU\\Software\\Classes\\eln-open', '/f']); } catch (e) { /* not installed */ }
-    try { await fs.promises.unlink(path.join(process.env.LOCALAPPDATA, 'ELNArchive', 'eln-open.js')); } catch (e) { /* not there */ }
+    try { await runReg(['delete', 'HKCU\\Software\\Classes\\eln-open', '/f']); } catch { /* not installed */ }
+    try { await fs.promises.unlink(path.join(process.env.LOCALAPPDATA, 'ELNArchive', 'eln-open.js')); } catch { /* not there */ }
     new Notice('File opener removed.');
   }
 
   defaultParent() {
-    const path = require('path');
     return path.dirname(this.app.vault.adapter.getBasePath());
   }
 
@@ -1625,8 +1633,6 @@ class ElnArchiveExportPlugin extends Plugin {
     const files = collectFiles(this.app, parseList(opts.folders), parseList(opts.exclude));
     if (!files.length) { new Notice('No notes match.'); return; }
     const parent = opts.outputParent || this.defaultParent();
-    const fs = require('fs');
-    const path = require('path');
     if (!fs.existsSync(parent)) { new Notice(`Folder not found: ${parent}`); return; }
     const scope = parseList(opts.folders);
     const label = scope.length === 1 ? scope[0].split('/').pop().replace(/\.md$/i, '') : this.app.vault.getName();
