@@ -5,6 +5,7 @@ Each version of the vault is a GitHub release with two archives: `Chemistry-Lab-
 ## Unreleased
 
 - Reactio Draw plugin 0.12.0 with Reactio Draw 1.17 (η bonds to metals, dative bonds, Figure for LaTeX, label font sizes).
+- Template Guard 1.4.2: small code changes after its review in the Obsidian community directory, where it is now published; nothing changes for the user.
 - ELN Archive Export 1.7.2: prepared for the Obsidian community directory (styles in `styles.css`, no HTML written from text); archives unchanged.
 - README and `docs/updating.md`: archive names of v1.0, link to the latest release.
 
