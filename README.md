@@ -113,13 +113,13 @@ The Filename Heading Sync plugin is configured to rename only notes inside `Jour
 
 ### Modified plugin
 
-The vault includes one modified build of a published plugin: Chronology Custom (the calendar can count the notes of one folder only, and the calendar looks different). It does not receive updates from the Obsidian Community Plugins store under its own id; the original Chronology plugin preserves only part of the functionality used by this workflow and has a different appearance. Kanban is the unmodified published plugin.
+The vault includes one modified build of a published plugin: Chronology Custom (the calendar can count the notes of one folder only, and the calendar looks different). It does not receive updates from Obsidian's community plugin directory under its own id; the original Chronology plugin preserves only part of the functionality used by this workflow and has a different appearance. Kanban is the unmodified published plugin.
 
 ## Chemistry plugin setup
 
 For **Reaction Structure Search**, open its settings and select the folder containing the Markdown reaction notes and the folder containing the `.cdx`/`.cdxml` reaction files (the ORD and PubChem exports look for reaction files in this folder too). The local JSON index is created automatically in `.reaction-index` and does not need to be committed.
 
-For **CDX Scheme Image**, the defaults match the example vault: `.cdx` or `.cdxml` files in `Files/`, reaction notes in `Journal/`. Keep one ChemDraw file per reaction: if both `A_141.cdx` and `A_141.cdxml` exist, both plugins use the newer one and show a warning. Existing notes are not changed when the plugin is first enabled (only ChemDraw files saved after that are drawn automatically): an image is drawn when the `.cdx` file is saved again, or with the command **Update scheme image in current note**. The blank `Open CDX Editor.cdx` linked from the templates is excluded in the plugin settings.
+For **CDX Scheme Image**, the defaults match the example vault: `.cdx` or `.cdxml` files in `Files/`, reaction notes in `Journal/`. Keep one reaction file per reaction: if both `A_141.cdx` and `A_141.cdxml` exist, both plugins use the newer one and show a warning. Existing notes are not changed when the plugin is first enabled (only reaction files saved after that are drawn automatically): an image is drawn when the reaction file is saved again, or with the command **Update scheme image in current note**. The blank `Open CDX Editor.cdx` linked from the templates is excluded in the plugin settings.
 
 For **Chemistry Word Report**, select the reaction-note folder, report output folder, and image folder in the plugin settings. Open a note containing a Dataview query (or a table of note links) and run the plugin from the ribbon or Command Palette. The first link to a note in each row is used.
 
@@ -153,7 +153,7 @@ The distributed vault does not contain a bot token. To use Telegram, create your
 4. **Optional: set a default project.** With **Default project** set to your project code (for example, `A`), a photo caption `35` means reaction `A_35`. The rest of a caption (`35 Rf 0.3, hexane/EtOAc 3:1`) is written under the photo in the same cell of the TLC table.
 5. **Test it.** In the bot, press **📋 Reactions**, choose a reaction from the list and send a photo. While Obsidian is running on your computer, the photo is saved, removed from the chat and, after you confirm, inserted into the TLC table of that reaction note.
 
-Everything else sent or forwarded to the bot (a photo without a chosen reaction, text, a link to a paper, a PDF or another file) becomes a note in the **Telegram** folder (`Telegram/2026-10-16-1.md`) with links to the attachments, which are saved in **Files**. See also [Vault Components.md](Vault%20Components.md#telegram-tlc-image).
+Everything else sent or forwarded to the bot (a photo without a chosen reaction, text, a link to a paper, a PDF or another file) becomes a note in the **Telegram** folder (`Telegram/2026-10-16-1.md`) with links to the attachments, which are saved in **Files**. See also [Vault Components.md](Vault%20Components.md#tlc-photo-inbox).
 
 ## Repository structure
 

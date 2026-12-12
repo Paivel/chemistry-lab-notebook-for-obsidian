@@ -6,7 +6,12 @@ Template Guard keeps the structure of reaction notes intact: the headings, field
 
 ## Installation
 
-Template Guard is already installed and enabled in this vault. To install it in another vault or to update it:
+Template Guard is already installed and enabled in this vault. It is also in Obsidian's [community plugin directory](https://community.obsidian.md/plugins/template-guard):
+
+- **Update:** *Settings → Community plugins → Check for updates*. Your settings are kept.
+- **Install in another vault:** *Settings → Community plugins → Browse*, search for *Template Guard*, then **Install** and **Enable**.
+
+Without the directory (for example, a version sent to you as files), copy the plugin by hand:
 
 1. Close Obsidian (or be ready to restart it).
 2. Copy the folder **template-guard** (with `main.js` and `manifest.json` inside) into the plugins folder of the vault: `<vault>/.obsidian/plugins/`. The `.obsidian` folder is hidden: on macOS press Cmd+Shift+. in Finder, on Windows turn on *View → Show → Hidden items*. When updating, replace the old folder; the settings (`data.json`) are kept if you copy only the files of the new version over it.

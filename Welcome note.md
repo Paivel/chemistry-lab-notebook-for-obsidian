@@ -1,13 +1,15 @@
 # Welcome note
 
 1. Download and install the [Obsidian app](https://obsidian.md/download).
-2. Download the repository from GitHub (**Code → Download ZIP**) and extract it to a local folder, OneDrive, or another cloud storage service.
+2. Download the whole vault: `Chemistry-Lab-Notebook-<version>.zip` under *Assets* of the [latest release](https://github.com/Paivel/chemistry-lab-notebook-for-obsidian/releases/latest) on GitHub. Extract it to a local folder, OneDrive, or another cloud storage service.
 3. Rename the folder as desired (for example, **Lab Notebook Obsidian**).
 4. Open Obsidian and select the folder as your vault.
 5. Trust the author and enable the required plugins.
 6. In the list of community plugins, turn on **Open Files Directly** (it is off in the downloaded vault). Then links to reaction and spectrum files in the **Files** folder (`.cdxml`, `.cdx`, `.mnova`) open in their program with one click; without it, Obsidian first asks *Open file in another app?*.
 7. Close the Settings window.
 8. Read this welcome note. A description of every script, CSS snippet, and plugin in the vault is given in [[Vault Components]].
+
+To update later: *Settings → Community plugins → Check for updates* updates all plugins, including those written for this notebook, which are in Obsidian's community plugin directory too. Changed templates and notes of a new version are listed in [[CHANGELOG]]; see [[updating]].
 
 > [!danger] IMPORTANT
 > Obsidian is free for personal, commercial, educational, and nonprofit use, but it is not open source. All your files remain on your computer and are available offline at any time unless you choose to use a synchronization service.
@@ -185,7 +187,7 @@ To switch between Reading Mode and the current editing mode, press **Ctrl + E**.
 
 ![[Welcome note-20.png]]
 
-- You can also search by chemical structure. In the **Reaction Structure Search** plugin settings, select the folder containing your journal notes and the folder containing your ChemDraw `.cdx` or `.cdxml` files. The search runs locally and does not require an internet connection.
+- You can also search by chemical structure. In the **Reaction Structure Search** plugin settings, select the folder containing your journal notes and the folder containing your reaction files (`.cdx` or `.cdxml`, from Reactio Draw or ChemDraw). The search runs locally and does not require an internet connection.
 
   ![[Welcome-note-12.png]]
 
@@ -197,9 +199,9 @@ To switch between Reading Mode and the current editing mode, press **Ctrl + E**.
 - The Chronology plugin provides statistics about when notes are created and edited. Open it in the right panel and select the target daily notes in the settings. The days will be displayed in different colors, allowing you to track your daily activity easily.
 
 > [!warning] Modified Chronology plugin
-> This vault includes a modified build of **Chronology** (Chronology Custom). It does not receive normal updates from the Obsidian Community Plugins store. Installing or updating the store version may overwrite the modified build and remove project-specific changes.
+> This vault includes a modified build of **Chronology** (Chronology Custom). It does not receive updates from Obsidian's community plugin directory. Installing or updating the directory version may overwrite the modified build and remove project-specific changes.
 >
-> Replacing it with the original **Chronology** plugin preserves only part of the functionality used by this workflow, and its appearance will differ. **Kanban** is the unmodified plugin from the store and updates normally.
+> Replacing it with the original **Chronology** plugin preserves only part of the functionality used by this workflow, and its appearance will differ. **Kanban** is the unmodified plugin from the directory and updates normally.
 
 ![[Welcome note-63.png]]
 ![[Welcome note-64.png|243]]

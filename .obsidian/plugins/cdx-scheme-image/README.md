@@ -2,7 +2,7 @@
 
 *Formerly "ChemDraw Scheme Image". Not affiliated with or endorsed by Revvity Signals Software, Inc., the owner of the ChemDraw trademark; the plugin reads the CDX and CDXML file formats.*
 
-Obsidian plugin (desktop) that draws ChemDraw reaction files (`.cdx` or `.cdxml`) — structures, arrows, captions and ChemDraw's reagent table — with the drawing settings saved in the file (ACS Document 1996 values are used only if the file has none) and inserts the image (SVG by default, or PNG) under the **Table** line of the matching reaction note.
+Obsidian plugin (desktop) that draws `.cdx` and `.cdxml` reaction files (Reactio Draw, ChemDraw) — structures, arrows, captions and ChemDraw's reagent table — with the drawing settings saved in the file (ACS Document 1996 values are used only if the file has none) and inserts the image (SVG by default, or PNG) under the **Table** line of the matching reaction note.
 
 - Watches a folder (default `Files`) for new and changed `.cdx` and `.cdxml` files. If `A_141.cdx` and `A_141.cdxml` both exist, the newer one is used and a warning asks you to keep only one.
 - `A_141.cdx` → `A_141 scheme.svg` next to the ChemDraw file, embedded after **Table** in note `A_141` / `A_141 …` (default folder `Journal`). An image already following **Table** is replaced.
@@ -27,7 +27,7 @@ None needed: the plugin makes no network requests and needs no account. It reads
 
 ## Tests
 
-The tests are in the plugin's source repository (with the sources and fixtures; it will be published on GitHub soon), not in the vault's plugin folder.
+The source code is in the plugin's GitHub repository ([Paivel/cdx-scheme-image](https://github.com/Paivel/cdx-scheme-image)). The tests below, with their fixtures, are in the notebook's plugin source repository (not public yet), not in the vault's plugin folder.
 
 Node 22, no dependencies, run in this folder. Each script prints `PASS`/`FAIL` per check and `N/M passed`, and exits non-zero on a failure. Fixtures: `../fixtures/`.
 

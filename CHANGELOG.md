@@ -22,6 +22,7 @@ Changes since v1.0:
 - Template Guard 1.4.2: small code changes after its review in the Obsidian community directory, where it is now published; nothing changes for the user.
 - ELN Archive Export 1.7.3: prepared for the Obsidian community directory (styles in `styles.css`, no HTML written from text, Node modules loaded once, window timers); archives unchanged.
 - README and `docs/updating.md`: link to the latest release.
+- Welcome note, Vault Components, NOTICE, the NMR Downloader and Template Guard guides and the plugin READMEs: the plugins are in Obsidian's community plugin directory (links), update and install from there, source code in each plugin's GitHub repository; reaction files described as `.cdx`/`.cdxml` from Reactio Draw or ChemDraw; Reactio Draw 1.17 is included with one change (not "unchanged").
 - README, docs/updating.md: all the notebook's own plugins are in Obsidian's community plugin directory and update from there (only Chronology Custom from the Plugins-update archive); for a new notebook download the whole vault. README links each own plugin to its directory page and its GitHub repository.
 
 ## v1.0 — 2026-12-05

@@ -34,7 +34,12 @@ If your spectra do not arrive by e-mail, you can still use the TopSpin part (sec
 
 ## 2. Installing or updating the plugin
 
-NMR Downloader is already included in this vault and enabled. To install or update it:
+NMR Downloader is already included in this vault and enabled. It is also in Obsidian's [community plugin directory](https://community.obsidian.md/plugins/nmr-downloader):
+
+- **Update:** *Settings → Community plugins → Check for updates*. Your settings are kept.
+- **Install in another vault:** *Settings → Community plugins → Browse*, search for *NMR Downloader*, then **Install** and **Enable**.
+
+Without the directory (for example, a version sent to you as files), copy the plugin by hand:
 
 1. Close Obsidian.
 2. Copy the folder **nmr-downloader** (with `main.js`, `manifest.json`, `README.md`) into the plugins folder of the vault: `<vault>\.obsidian\plugins\`. The `.obsidian` folder is hidden: on Windows turn on *View → Show → Hidden items* in Explorer, on macOS press Cmd+Shift+. in Finder.
