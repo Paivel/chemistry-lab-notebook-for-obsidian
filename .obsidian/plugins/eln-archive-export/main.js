@@ -927,7 +927,7 @@ class ArchiveExporter {
       const span = doc.createElement('span');
       span.className = dest ? 'eln-outside' : 'eln-unresolved';
       span.title = dest ? `${dest.path} is not in this archive` : `not found: ${target}`;
-      span.innerHTML = a.innerHTML;
+      while (a.firstChild) span.appendChild(a.firstChild);
       a.replaceWith(span);
     }
 
@@ -973,7 +973,9 @@ class ArchiveExporter {
     const icon = doc.createElement('span');
     icon.className = 'file-embed-icon';
     const oldIcon = span.querySelector('.file-embed-icon svg');
-    icon.innerHTML = oldIcon ? oldIcon.outerHTML : FILE_ICON_SVG;
+    // the icon as nodes, not as HTML text: a copy of Obsidian's icon, else the standard file icon
+    icon.appendChild(oldIcon ? doc.importNode(oldIcon, true)
+      : doc.importNode(new DOMParser().parseFromString(FILE_ICON_SVG, 'image/svg+xml').documentElement, true));
     const title = doc.createElement('span');
     title.className = 'file-embed-title';
     title.textContent = dest.name + (href ? '' : ' (not in archive)');
@@ -1077,7 +1079,7 @@ class ArchiveExporter {
 
     const host = this.doc.createElement('div');
     host.className = 'eln-archive-host';
-    host.setAttribute('style', 'position:fixed;left:0;top:0;width:900px;max-height:100vh;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;');
+    // hidden, 900 px wide rendering area: styles.css, class eln-archive-host
     body.appendChild(host);
 
     let stream = null;
@@ -1325,8 +1327,7 @@ class ExportModal extends Modal {
       .addToggle((t) => t.setValue(!!o.splitSubfolders).onChange((v) => { o.splitSubfolders = v; }));
     new Setting(contentEl).setName('Include Markdown sources').addToggle((t) => t.setValue(o.includeSources).onChange((v) => { o.includeSources = v; this.update(); }));
     new Setting(contentEl).setName('Include attachments (ChemDraw, PDF, …)').addToggle((t) => t.setValue(o.copyLinkedFiles).onChange((v) => { o.copyLinkedFiles = v; this.update(); }));
-    this.info = contentEl.createDiv({ cls: 'setting-item-description' });
-    this.info.style.margin = '8px 0';
+    this.info = contentEl.createDiv({ cls: 'setting-item-description eln-archive-info' });
     const buttons = new Setting(contentEl);
     buttons.addButton((b) => b.setButtonText('Cancel').onClick(() => this.close()));
     buttons.addButton((b) => { this.startBtn = b; b.setButtonText('Export').setCta().onClick(() => { this.close(); this.plugin.runExport(o); }); });
@@ -1357,10 +1358,8 @@ class ProgressModal extends Modal {
 
   onOpen() {
     this.titleEl.setText('Freezing notes…');
-    this.bar = this.contentEl.createEl('progress');
-    this.bar.style.width = '100%';
-    this.label = this.contentEl.createDiv({ cls: 'setting-item-description' });
-    this.label.style.overflowWrap = 'anywhere';
+    this.bar = this.contentEl.createEl('progress', { cls: 'eln-archive-progress' });
+    this.label = this.contentEl.createDiv({ cls: 'setting-item-description eln-archive-wrap' });
     this.buttons = new Setting(this.contentEl);
     this.buttons.addButton((b) => { this.cancelBtn = b; b.setButtonText('Cancel').onClick(() => this.close()); });
   }
@@ -1378,10 +1377,9 @@ class ProgressModal extends Modal {
     this.bar.remove();
     this.label.setText(`${result.notes} notes → ${outPath}` + (isSplit && result.parts ? ` (${result.parts.map((p) => p.name).join(', ')})` : ''));
     if (this.isBackup && !result.cancelled) {
-      const box = this.contentEl.createDiv({ cls: 'callout', attr: { 'data-callout': 'warning' } });
-      box.style.margin = '12px 0'; box.style.padding = '10px 14px';
+      const box = this.contentEl.createDiv({ cls: 'callout eln-archive-backup-note', attr: { 'data-callout': 'warning' } });
       box.createEl('b', { text: 'Now copy this backup to an external drive (SSD or USB flash drive).' });
-      box.createDiv({ text: `It is on this computer only: ${outPath}` }).style.overflowWrap = 'anywhere';
+      box.createDiv({ text: `It is on this computer only: ${outPath}`, cls: 'eln-archive-wrap' });
     }
     if (result.warnings.length) {
       const d = this.contentEl.createEl('details');

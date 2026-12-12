@@ -2,6 +2,12 @@
 
 Each version of the vault is a GitHub release with two archives: `Chemistry-Lab-Notebook-<version>.zip`, the whole vault for a new start, and `Plugins-update-<version>.zip`, the notebook's own plugins without their settings for updating an existing vault (see [docs/updating.md](docs/updating.md)).
 
+## Unreleased
+
+- Reactio Draw plugin 0.12.0 with Reactio Draw 1.17 (η bonds to metals, dative bonds, Figure for LaTeX, label font sizes).
+- ELN Archive Export 1.7.2: prepared for the Obsidian community directory (styles in `styles.css`, no HTML written from text); archives unchanged.
+- README and `docs/updating.md`: archive names of v1.0, link to the latest release.
+
 ## v1.0 — 2026-12-05
 
 First public release.

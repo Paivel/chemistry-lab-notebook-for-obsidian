@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 — 2026-12-12
+- Prepared for the Obsidian community directory (its automated review): the plugin's windows take their spacing from the new `styles.css` instead of styles set in code, the hidden 900-pixel rendering area too (class `eln-archive-host`); a link that is not in the archive keeps its text by moving the link's nodes, and a file card's icon is copied as nodes, not written as HTML text. Archives are the same as before.
+- Manifest author and the LICENSE copyright line name Pavel Sakharov.
+
 ## 1.7.1 — 2026-11-30
 - Settings show the reminder status (last backup, whether it is done for this period, postponed, or due; next reminder date) and a **Show now** button.
 
