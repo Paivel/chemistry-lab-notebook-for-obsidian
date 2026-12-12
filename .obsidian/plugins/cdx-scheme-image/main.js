@@ -518,7 +518,7 @@ const { plainText, conditionsOf, conditionsFromRd } = __require("shared/cdx/reac
 function readRd(cdxmlText) {
   const m = String(cdxmlText || '').match(/<!--rd:([A-Za-z0-9+/=\s]+)-->/);
   if (!m) return null;
-  try { return JSON.parse(Buffer.from(m[1].replace(/\s+/g, ''), 'base64').toString('utf8')); } catch (e) { return null; }
+  try { return JSON.parse(Buffer.from(m[1].replace(/\s+/g, ''), 'base64').toString('utf8')); } catch { return null; }
 }
 
 // The same record in a binary CDX written by Reactio Draw: an ObjectTag named "ReactioDraw" whose value is the base64
@@ -536,7 +536,7 @@ function readRdCdx(buf) {
       }
     })(X.parse(buf));
     return rd;
-  } catch (e) { return null; }
+  } catch { return null; }
 }
 
 const REACTANT_ROWS = [
@@ -975,9 +975,6 @@ function stackedLabel(s, label, pos, isotope = 0) {
 // ChemDraw and Reactio Draw show it. ChemDraw writes the number into the label ("15N", "13CH3"); Reactio Draw writes the
 // label without it ("N") and a labelled carbon without any label, so the plugin adds the number, and for a carbon the
 // label with its hydrogens (¹³CH₃, H₃¹³C). D and T labels of hydrogen already say which isotope they are.
-const SYMBOLS = ['', 'H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar', 'K', 'Ca',
-  'Sc', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr', 'Rb', 'Sr', 'Y', 'Zr', 'Nb', 'Mo',
-  'Tc', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd', 'In', 'Sn', 'Sb', 'Te', 'I', 'Xe'];
 const SUP_DIGIT_EM = 0.556 * 0.75;            // width of a superscript digit (Arial), in em of the label size
 /** The label string with the run of `[a, b)` turned into a superscript (other runs kept) */
 function superscriptRange(str, a, b) {
@@ -1445,7 +1442,7 @@ const RD_COMMENT = /<!--rd:([A-Za-z0-9+/=\s]+)-->/;
 function readRd(cdxmlText) {
   const m = String(cdxmlText || '').match(RD_COMMENT);
   if (!m) return null;
-  try { return JSON.parse(Buffer.from(m[1].replace(/\s+/g, ''), 'base64').toString('utf8')); } catch (e) { return null; }
+  try { return JSON.parse(Buffer.from(m[1].replace(/\s+/g, ''), 'base64').toString('utf8')); } catch { return null; }
 }
 
 /** Record of a binary CDX (buffer or parsed tree), or null */
@@ -1462,7 +1459,7 @@ function readRdCdx(bufOrDoc) {
       }
     })(doc);
     return rd;
-  } catch (e) { return null; }
+  } catch { return null; }
 }
 
 /** Record of a ChemDraw file by name: CDXML text or CDX bytes */
@@ -1750,7 +1747,7 @@ const { fileConditions } = __require("shared/cdx/reaction-conditions.js");
 /** { temperature, time, atmosphere, other } (only the ones given), or null */
 function reactionConditions(buf) {
   let doc;
-  try { doc = X.parse(buf); } catch (e) { return null; }
+  try { doc = X.parse(buf); } catch { return null; }
   const found = fileConditions(doc, buf.rd || null);
   return found ? found.values : null;
 }
@@ -2197,7 +2194,7 @@ function reagentStructure(name) {
   const hit = k && (REAGENT_EXACT.get(k) || REAGENT_LOWER.get(k.toLowerCase()));
   if (!hit) return null;
   if (hit.entry.supplement) {
-    try { return Object.assign(moleculeGroup(hit.smiles), { name: hit.name }); } catch (e) { return null; }
+    try { return Object.assign(moleculeGroup(hit.smiles), { name: hit.name }); } catch { return null; }
   }
   if (!hit.entry.a) return null;
   return {
@@ -2583,7 +2580,7 @@ function counterIon(label) {
       for (const a of atoms) { const el = SYMBOLS[a.z - 1]; if (!el) return null; counts[el] = (counts[el] || 0) + 1; }
       return { counts, charge };
     }
-  } catch (e) { /* no label table: the list below */ }
+  } catch { /* no label table: the list below */ }
   return ANIONS[key] ? { counts: parseFormula(ANIONS[key]).counts, charge: -1 } : null;
 }
 /**
@@ -3106,7 +3103,7 @@ module.exports = class CdxSchemeImagePlugin extends Plugin {
   }
 
   onunload() {
-    for (const t of this.timers.values()) clearTimeout(t);
+    for (const t of this.timers.values()) window.clearTimeout(t);
   }
 
   async saveSettings() { await this.saveData(this.settings); }
@@ -3130,7 +3127,6 @@ module.exports = class CdxSchemeImagePlugin extends Plugin {
 
   // A_141.cdx and A_141.cdxml in the same folder: the other one of the pair, if any
   twinOf(file) {
-    const dir = file.parent && file.parent.path !== '/' ? file.parent.path + '/' : '';
     const ext = file.extension.toLowerCase() === 'cdx' ? 'cdxml' : 'cdx';
     const twin = this.app.vault.getFiles().find((f) => f !== file && f.extension.toLowerCase() === ext
       && (f.parent ? f.parent.path : '/') === (file.parent ? file.parent.path : '/')
@@ -3156,8 +3152,8 @@ module.exports = class CdxSchemeImagePlugin extends Plugin {
   // ChemDraw writes a file in several steps; wait until it is quiet
   schedule(file) {
     if (!this.isWatchedCdx(file)) return;
-    clearTimeout(this.timers.get(file.path));
-    this.timers.set(file.path, setTimeout(() => {
+    window.clearTimeout(this.timers.get(file.path));
+    this.timers.set(file.path, window.setTimeout(() => {
       this.timers.delete(file.path);
       this.processCdx(file, { quiet: false, retry: true });
     }, DEBOUNCE_MS));
@@ -3166,20 +3162,20 @@ module.exports = class CdxSchemeImagePlugin extends Plugin {
   // The conditions last written into each note (temperature:: …), kept on this computer: such a value is replaced when
   // the file changes, a value typed by hand is not
   loadLastConditions() {
-    try { return JSON.parse(window.localStorage.getItem(`cdx-scheme-image-conditions:${this.app.vault.getName()}`) || '{}') || {}; } catch (e) { return {}; }
+    try { return JSON.parse(window.localStorage.getItem(`cdx-scheme-image-conditions:${this.app.vault.getName()}`) || '{}') || {}; } catch { return {}; }
   }
 
   saveLastConditions(all) {
-    try { window.localStorage.setItem(`cdx-scheme-image-conditions:${this.app.vault.getName()}`, JSON.stringify(all)); } catch (e) { /* storage unavailable */ }
+    try { window.localStorage.setItem(`cdx-scheme-image-conditions:${this.app.vault.getName()}`, JSON.stringify(all)); } catch { /* storage unavailable */ }
   }
 
   loadSince() {
     const key = `cdx-scheme-image-since:${this.app.vault.getName()}`;
     let since = null;
-    try { since = Number(window.localStorage.getItem(key)) || null; } catch (e) { since = null; }
+    try { since = Number(window.localStorage.getItem(key)) || null; } catch { since = null; }
     if (!since) {
       since = Number(this.settings.since) || Date.now(); // data.json of 1.5.1 and earlier
-      try { window.localStorage.setItem(key, String(since)); } catch (e) { /* private storage unavailable */ }
+      try { window.localStorage.setItem(key, String(since)); } catch { /* private storage unavailable */ }
     }
     return since;
   }
@@ -3362,7 +3358,7 @@ module.exports = class CdxSchemeImagePlugin extends Plugin {
     } catch (e) {
       if (e && e.code === 'EMPTY') return false;   // nothing drawn: keep the current image
       if (retry) { // the file may still be being written
-        setTimeout(() => this.processCdx(cdx, { quiet, retry: false }), 3000);
+        window.setTimeout(() => this.processCdx(cdx, { quiet, retry: false }), 3000);
         return false;
       }
       console.error(e);

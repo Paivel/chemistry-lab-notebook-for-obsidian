@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.11 — 2026-12-12
+- The shared ChemDraw reader drops two unused error variables (the same change as in CDX Scheme Image 1.8.15); search and exports are unchanged.
+
 ## 1.9.10 — 2026-11-04
 Prepared for the Obsidian community directory.
 - PubChem export window: the structure pictures are parsed as SVG and added as elements (scripts and foreign content removed) instead of being inserted as HTML.

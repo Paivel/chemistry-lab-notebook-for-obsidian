@@ -1002,7 +1002,7 @@ function reagentStructure(name) {
   const hit = k && (REAGENT_EXACT.get(k) || REAGENT_LOWER.get(k.toLowerCase()));
   if (!hit) return null;
   if (hit.entry.supplement) {
-    try { return Object.assign(moleculeGroup(hit.smiles), { name: hit.name }); } catch (e) { return null; }
+    try { return Object.assign(moleculeGroup(hit.smiles), { name: hit.name }); } catch { return null; }
   }
   if (!hit.entry.a) return null;
   return {
@@ -1214,7 +1214,7 @@ const RD_COMMENT = /<!--rd:([A-Za-z0-9+/=\s]+)-->/;
 function readRd(cdxmlText) {
   const m = String(cdxmlText || '').match(RD_COMMENT);
   if (!m) return null;
-  try { return JSON.parse(Buffer.from(m[1].replace(/\s+/g, ''), 'base64').toString('utf8')); } catch (e) { return null; }
+  try { return JSON.parse(Buffer.from(m[1].replace(/\s+/g, ''), 'base64').toString('utf8')); } catch { return null; }
 }
 
 /** Record of a binary CDX (buffer or parsed tree), or null */
@@ -1231,7 +1231,7 @@ function readRdCdx(bufOrDoc) {
       }
     })(doc);
     return rd;
-  } catch (e) { return null; }
+  } catch { return null; }
 }
 
 /** Record of a ChemDraw file by name: CDXML text or CDX bytes */

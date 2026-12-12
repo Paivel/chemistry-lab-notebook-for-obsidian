@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.15 — 2026-12-12
+Prepared for the Obsidian community directory (its warnings); pictures and notes are unchanged.
+- Timers use `window.setTimeout` / `window.clearTimeout`, which also work in pop-out windows.
+- Unused variables and error variables removed (an unused copy of the element symbols, a folder name in the .cdx/.cdxml twin lookup).
+
 ## 1.8.14 — 2026-11-24
 - **Labels on the left of their atom kept their letters together.** A label left of its atom is saved in bonding order (`CO2H`, `OMe`, `tBu`) and shown turned round by groups (`HO2C`, `MeO`); the plugin split `tBu` into `t` and `Bu` and drew **But** (user's Si_2.cdxml from Reactio Draw; the same with `iPr` → *Pri*, `TBS` → *SBT*, `Boc` → *cBo*). Now a prefix stays with its name (`tBu`, `iPr`, `t-Bu`, `nBu`, `sec-Bu`, `cHex`, `p-Tol`), lower-case letters stay with their capital (`Boc`, `Mes`, `Bpin`), abbreviations in capitals are one group (`TBS`, `TBDPS`, `TIPS`, `TMS`, `PMB`, `MOM`, `SEM`, `THP`…), and brackets are turned round inside (`C(CH3)3` → `(H3C)3C`): `OtBu` → `tBuO`, `NHBoc` → `BocHN`, `OTBS` → `TBSO`, `SiMe2tBu` → `tBuMe2Si`, `SnBu3` → `Bu3Sn`.
 - Pictures of files without such labels are unchanged (snapshot tests byte-identical). Checks: 53 labels, and a drawing with tBu and OtBu left of Si (render test 76/76).
