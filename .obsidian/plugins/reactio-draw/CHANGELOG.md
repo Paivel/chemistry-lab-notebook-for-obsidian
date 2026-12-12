@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.1 — 2026-12-12
+Prepared for the Obsidian community directory, which does not accept code that creates script elements at runtime.
+- **Reactio Draw 1.17 with one change** (`reactio-page-patch.mjs`, also applied by `update-reactio.mjs` to later versions, and noted at the top of the page): OpenChemLib, Octet Draw's namer and its condensed-formula reader are ordinary scripts that start with the page, instead of being started on first use through new script elements. A drawing tab opens about 0.1 s later; drawing, names, condensed formulas, properties and 3D shapes work as before (the same answers from the page's API before and after the change).
+- The wrapper: the window's timers (pop-out windows), errors that are deliberately ignored are caught without an unused variable.
+- Checked: bridge test 16/16 in Chromium, page test, load and shortcut tests.
+
 ## 0.12.0 — 2026-12-12
 - **Reactio Draw 1.17** (tag v1.17, commit 9c1252f; `reactio/reactio.html` = `Reactio Draw.html` of the release's `ReactioDraw-Web.zip`; licence texts unchanged); the wrapper is unchanged. New since 1.16 for drawing in Obsidian: η bonds to metals drawn by hand or from the right-click menu (η2 alkenes, η3 allyl, η4 dienes, η5 Cp, η6 arenes), dative bonds and arrows to metals, μ-halide and agostic bonds without charge marks, any text taking a bond becomes a label atom, the generic metal M; the style box reads *Custom* for a selection changed by hand, and a font size changes letters, not bonds (1.17); *Export as → Figure for LaTeX*; Clean Up keeps chairs, Newman, Fischer and Haworth projections as drawn (1.16.3); a Cp ring drawn with a circle keeps its five H in CDX/CDXML.
 - Checked: bridge test 16/16 in Chromium; in Obsidian 1.15.1 on Linux the tab opens Reactio Draw 1.17.0, keeps stereo (`C[C@@H](C(O)=O)N`), opens `Files/IM_1.cdxml` and writes the page from `main.js`; all 25 plugins load without errors.
