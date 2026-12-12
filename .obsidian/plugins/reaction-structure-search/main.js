@@ -1134,7 +1134,7 @@ const ADDUCT_DOT = /[·•∙⋅]|\s\*\s/;
 function hasAdductDot(label) {
   const t = String(label || '');
   if (!ADDUCT_DOT.test(t) || t.includes(',')) return false;
-  return t.split(ADDUCT_DOT).map((x) => x.trim()).filter(Boolean).every((p) => /^\d*\s*[A-Za-z(\[][^\s]*$/.test(p) && !/^[a-z]+$/.test(p));
+  return t.split(ADDUCT_DOT).map((x) => x.trim()).filter(Boolean).every((p) => /^\d*\s*[A-Za-z([][^\s]*$/.test(p) && !/^[a-z]+$/.test(p));
 }
 
 /** A label that stands alone and is read from its text (whole reagent, quaternary salt): its structure, or null */
@@ -3250,7 +3250,7 @@ const UNIT_ALIASES = {
 };
 /** "100.00mg" -> { value: 100, unit: 'mg' }; "1,5 mL" -> 1.5 mL; null if it is not a number + known unit */
 function parseQuantity(text) {
-  const m = String(text || '').replace(/ /g, ' ').trim().match(/^([-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?)\s*([^\d\s][^\s]*)?$/);
+  const m = String(text || '').replace(/\u00a0/g, ' ').trim().match(/^([-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?)\s*([^\d\s][^\s]*)?$/);
   if (!m) return null;
   const value = Number(m[1].replace(',', '.'));
   if (!Number.isFinite(value)) return null;

@@ -238,7 +238,7 @@ const UNIT_ALIASES = {
 };
 /** "100.00mg" -> { value: 100, unit: 'mg' }; "1,5 mL" -> 1.5 mL; null if it is not a number + known unit */
 function parseQuantity(text) {
-  const m = String(text || '').replace(/ /g, ' ').trim().match(/^([-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?)\s*([^\d\s][^\s]*)?$/);
+  const m = String(text || '').replace(/\u00a0/g, ' ').trim().match(/^([-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?)\s*([^\d\s][^\s]*)?$/);
   if (!m) return null;
   const value = Number(m[1].replace(',', '.'));
   if (!Number.isFinite(value)) return null;
@@ -2326,7 +2326,7 @@ const ADDUCT_DOT = /[·•∙⋅]|\s\*\s/;
 function hasAdductDot(label) {
   const t = String(label || '');
   if (!ADDUCT_DOT.test(t) || t.includes(',')) return false;
-  return t.split(ADDUCT_DOT).map((x) => x.trim()).filter(Boolean).every((p) => /^\d*\s*[A-Za-z(\[][^\s]*$/.test(p) && !/^[a-z]+$/.test(p));
+  return t.split(ADDUCT_DOT).map((x) => x.trim()).filter(Boolean).every((p) => /^\d*\s*[A-Za-z([][^\s]*$/.test(p) && !/^[a-z]+$/.test(p));
 }
 
 /** A label that stands alone and is read from its text (whole reagent, quaternary salt): its structure, or null */
@@ -2479,7 +2479,7 @@ function parseFormula(text) {
     const after = !apart && part.match(/([+-])(\d*)\s*$/);
     if (apart) { charge += Number(apart[1] || 1) * (apart[2] === '-' ? -1 : 1) * mult; part = part.slice(0, apart.index); }
     else if (after) { charge += Number(after[2] || 1) * (after[1] === '-' ? -1 : 1) * mult; part = part.slice(0, after.index); }
-    part = part.replace(/\s+/g, '').replace(/^\[([^\[\]]*)\]$/, '$1');
+    part = part.replace(/\s+/g, '').replace(/^\[([^[\]]*)\]$/, '$1');
     // a labelled atom is written with its mass number in brackets, as ChemDraw and Reactio Draw write it: C16H11N2[15N]
     if (!/^([A-Z][a-z]?\d*|\[\d+[A-Z][a-z]?\]\d*)+$/.test(part)) return null;
     for (const [, label, ln, el, n] of part.matchAll(/\[(\d+[A-Z][a-z]?)\](\d*)|([A-Z][a-z]?)(\d*)/g)) {
@@ -3171,7 +3171,7 @@ module.exports = class CdxSchemeImagePlugin extends Plugin {
 
   loadSince() {
     const key = `cdx-scheme-image-since:${this.app.vault.getName()}`;
-    let since = null;
+    let since;
     try { since = Number(window.localStorage.getItem(key)) || null; } catch { since = null; }
     if (!since) {
       since = Number(this.settings.since) || Date.now(); // data.json of 1.5.1 and earlier
@@ -3348,7 +3348,7 @@ module.exports = class CdxSchemeImagePlugin extends Plugin {
     if (!this.resolveDuplicate(cdx)) return false;
     const notes = this.findNotes(cdx);
     if (!notes.length) {
-      if (!quiet) console.log(`[cdx-scheme-image] no note for ${cdx.path}`);
+      if (!quiet) console.debug(`[cdx-scheme-image] no note for ${cdx.path}`);
       return false;
     }
     let png; let buf;

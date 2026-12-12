@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.12 — 2026-12-12
+- The shared ChemDraw reader: two regular expressions written without unnecessary escapes or a literal no-break space (the same change as in CDX Scheme Image 1.8.16); search and exports are unchanged.
+
 ## 1.9.11 — 2026-12-12
 - The shared ChemDraw reader drops two unused error variables (the same change as in CDX Scheme Image 1.8.15); search and exports are unchanged.
 
