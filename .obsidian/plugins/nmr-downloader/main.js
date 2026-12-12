@@ -88,7 +88,7 @@ function acceleratorFromEvent(e, platform = process.platform) {
 	if (e.altKey) mods.push('Alt');
 	if (e.shiftKey) mods.push('Shift');
 	const c = String(e.code || '');
-	let key = null;
+	let key;
 	if (/^Key[A-Z]$/.test(c)) key = c.slice(3);
 	else if (/^Digit\d$/.test(c)) key = c.slice(5);
 	else if (/^F([1-9]|1\d|2[0-4])$/.test(c)) key = c;
@@ -133,7 +133,7 @@ class SecretStore {
 			const electron = require('electron');
 			const ss = (electron.remote && electron.remote.safeStorage) || electron.safeStorage;
 			return ss && ss.isEncryptionAvailable() ? ss : null;
-		} catch (e) {
+		} catch {
 			return null;
 		}
 	}
@@ -146,7 +146,7 @@ class SecretStore {
 	get(name) {
 		try {
 			return this.storage().getItem(this.key(name)) || '';
-		} catch (e) {
+		} catch {
 			return '';
 		}
 	}
@@ -157,7 +157,7 @@ class SecretStore {
 			if (value) this.storage().setItem(this.key(name), String(value));
 			else this.storage().removeItem(this.key(name));
 			return this.get(name) === String(value || '');
-		} catch (e) {
+		} catch {
 			return false;
 		}
 	}
@@ -172,7 +172,7 @@ class SecretStore {
 				if (!ss) return { value: '', state: 'unreadable' };
 				const value = ss.decryptString(Buffer.from(raw.slice(5), 'base64'));
 				return value ? { value, state: 'encrypted' } : { value: '', state: 'unreadable' };
-			} catch (e) {
+			} catch {
 				return { value: '', state: 'unreadable' };
 			}
 		}
@@ -191,7 +191,7 @@ class SecretStore {
 				stored = 'enc1:' + Buffer.from(ss.encryptString(String(value))).toString('base64');
 				state = 'encrypted';
 			}
-		} catch (e) {
+		} catch {
 			stored = null;
 			state = 'plain';
 		}
@@ -220,7 +220,7 @@ async function revokeGoogle(token, hooks) {
 			tlsOptions: hooks && hooks.tlsOptions,
 		});
 		return res.status === 200;
-	} catch (e) {
+	} catch {
 		return false;
 	}
 }
@@ -357,10 +357,10 @@ function destinations(cfg, freq) {
 function decodeText(buf) {
 	try {
 		return new TextDecoder('utf-8', { fatal: true }).decode(buf).replace(/^\uFEFF/, '');
-	} catch (e) {
+	} catch {
 		try {
 			return new TextDecoder('windows-1251').decode(buf);
-		} catch (e2) {
+		} catch {
 			return buf.toString('latin1');
 		}
 	}
@@ -474,7 +474,7 @@ function httpRequest(urlStr, opts) {
 function parseJson(text) {
 	try {
 		return JSON.parse(text);
-	} catch (e) {
+	} catch {
 		return null;
 	}
 }
@@ -485,7 +485,7 @@ function readCredentials(file) {
 	try {
 		json = JSON.parse(decodeText(fs.readFileSync(file)));
 	} catch (e) {
-		throw new Error(`Cannot read credentials file "${file}": ${e.message}`);
+		throw new Error(`Cannot read credentials file "${file}": ${e.message}`, { cause: e });
 	}
 	const c = json && (json.installed || json.web);
 	if (!c || !c.client_id) throw new Error(`"${file}" is not a Google credentials.json (no client_id)`);
@@ -519,7 +519,7 @@ async function authorizeGoogle(creds, hooks, openUrl) {
 
 	let server;
 	const waitCode = new Promise((resolve, reject) => {
-		const timer = setTimeout(() => reject(new Error('Sign-in timed out (3 minutes). Try again.')), (hooks && hooks.authTimeoutMs) || 180000);
+		const timer = window.setTimeout(() => reject(new Error('Sign-in timed out (3 minutes). Try again.')), (hooks && hooks.authTimeoutMs) || 180000);
 		server = http.createServer((req, res) => {
 			const url = new URL(req.url, 'http://127.0.0.1');
 			if (url.pathname !== '/') {
@@ -533,17 +533,17 @@ async function authorizeGoogle(creds, hooks, openUrl) {
 			if (err || !code || !okState) {
 				res.end(DONE_PAGE('Sign-in failed', 'You can close this tab and try again in Obsidian.'));
 				if (err || okState) {
-					clearTimeout(timer);
+					window.clearTimeout(timer);
 					reject(new Error(err ? `Google sign-in refused: ${err}` : 'No code received from Google'));
 				}
 				return; // wrong state: ignore stray requests
 			}
 			res.end(DONE_PAGE('Signed in', 'You can close this tab and go back to Obsidian.'));
-			clearTimeout(timer);
+			window.clearTimeout(timer);
 			resolve(code);
 		});
 		server.on('error', (e) => {
-			clearTimeout(timer);
+			window.clearTimeout(timer);
 			reject(e);
 		});
 	});
@@ -869,8 +869,15 @@ function makeGmail(cfg, hooks) {
 	return new GmailClient({ creds: credentials, refreshToken: cfg.googleRefreshToken, hooks });
 }
 
+/** The text with each control character (U+0000–U+001F) replaced by `by` */
+function replaceControls(text, by) {
+	let out = '';
+	for (const c of String(text)) out += c.charCodeAt(0) < 0x20 ? by : c;
+	return out;
+}
+
 function safeFileName(name) {
-	const base = path.basename(String(name).replace(/\\/g, '/')).replace(/[\u0000-\u001f<>:"|?*]/g, '_').trim();
+	const base = replaceControls(path.basename(String(name).replace(/\\/g, '/')), '_').replace(/[<>:"|?*]/g, '_').trim();
 	return base && base !== '.' && base !== '..' ? base : '';
 }
 
@@ -907,7 +914,7 @@ function zipName(buf, flags) {
 	if (flags & 0x800) return buf.toString('utf8');
 	try {
 		return new TextDecoder('utf-8', { fatal: true }).decode(buf);
-	} catch (e) {
+	} catch {
 		return buf.toString('latin1');
 	}
 }
@@ -1038,7 +1045,9 @@ async function extractZip(buf, entries, destDir) {
 		const clean = e.name.replace(/\\/g, '/');
 		const segments = clean.split('/').filter((s) => s !== '' && s !== '.');
 		// Windows: also % and ! (cmd.exe would expand %NAME% / !NAME! in a path given to MestReNova or TopSpin)
-		const badChars = process.platform === 'win32' ? /[<>:"|?*%!\u0000-\u001f]|[. ]$/ : /[\u0000]/;
+		const badChars = process.platform === 'win32'
+			? { test: (seg) => /[<>:"|?*%!]|[. ]$/.test(seg) || replaceControls(seg, '') !== seg }
+			: { test: (seg) => seg.includes('\u0000') };
 		if (clean.startsWith('/') || /^[A-Za-z]:/.test(clean) || segments.includes('..') || !segments.length ||
 			segments.some((seg) => badChars.test(seg))) {
 			skipped.push(e.name);
@@ -1116,7 +1125,7 @@ function findExeIn(dir, depth) {
 	let entries;
 	try {
 		entries = fs.readdirSync(dir, { withFileTypes: true });
-	} catch (e) {
+	} catch {
 		return null;
 	}
 	const exact = entries.find((e) => e.isFile() && /^mestrenova\.exe$/i.test(e.name));
@@ -1146,7 +1155,7 @@ function resolveMnova(configured, extraBases) {
 				const inside = findExeIn(conf, 2);
 				if (inside) return { exe: inside, detected: true, looked };
 			}
-		} catch (e) {
+		} catch {
 			/* not there: search below */
 		}
 	}
@@ -1159,7 +1168,7 @@ function resolveMnova(configured, extraBases) {
 		let names;
 		try {
 			names = fs.readdirSync(base);
-		} catch (e) {
+		} catch {
 			continue;
 		}
 		looked.push(base);
@@ -1250,13 +1259,13 @@ function writeMnovaScript(groups, dir) {
 			const p = path.join(base, f);
 			if (/^nmr-downloader-[A-Za-z0-9]{6}$/.test(f) && Date.now() - fs.lstatSync(p).mtimeMs > 2 * 86400 * 1000) fs.rmSync(p, { recursive: true, force: true });
 		}
-	} catch (e) {
+	} catch {
 		/* cleanup is optional */
 	}
 	const folder = fs.mkdtempSync(path.join(base, 'nmr-downloader-'));
 	try {
 		fs.chmodSync(folder, 0o700);
-	} catch (e) {
+	} catch {
 		/* Windows: the user's temp folder is private already */
 	}
 	const name = `nmr_downloader_${Date.now()}`;
@@ -1323,7 +1332,7 @@ function resolveTopSpin(configured) {
 			const st = fs.statSync(conf);
 			const found = inDir(st.isDirectory() ? conf : path.dirname(conf));
 			if (found) return Object.assign(found, { detected: false, looked });
-		} catch (e) {
+		} catch {
 			/* not there: search below */
 		}
 	}
@@ -1332,7 +1341,7 @@ function resolveTopSpin(configured) {
 		let names;
 		try {
 			names = fs.readdirSync(base);
-		} catch (e) {
+		} catch {
 			continue;
 		}
 		looked.push(base);
@@ -1370,7 +1379,7 @@ function spectraInFolder(dir) {
 		try {
 			return fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(d, e.name))
 				.sort((x, y) => x.localeCompare(y, undefined, { numeric: true }));
-		} catch (e) {
+		} catch {
 			return [];
 		}
 	};
@@ -1403,7 +1412,7 @@ function spectraForId(bases, id) {
 	const dirs = (d) => {
 		try {
 			return fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(d, e.name));
-		} catch (e) {
+		} catch {
 			return [];
 		}
 	};
@@ -1448,7 +1457,7 @@ function foldersStartingWith(bases, prefix) {
 	const dirs = (d) => {
 		try {
 			return fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(d, e.name));
-		} catch (e) {
+		} catch {
 			return [];
 		}
 	};
@@ -1470,10 +1479,10 @@ function topspinSend(ts, command, dataset, spawnFn) {
 			child = run(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `""${ts.sendgui}" ${command} "${dataset}""`], Object.assign(opts, { windowsVerbatimArguments: true }));
 		else child = run(ts.sendgui, [command, dataset], opts);
 		let out = '';
-		const timer = setTimeout(() => {
+		const timer = window.setTimeout(() => {
 			try {
 				child.kill();
-			} catch (e) {
+			} catch {
 				/* gone */
 			}
 			resolve({ code: -1, out: out + '\n(sendgui did not answer in 30 s)' });
@@ -1481,11 +1490,11 @@ function topspinSend(ts, command, dataset, spawnFn) {
 		if (child.stdout) child.stdout.on('data', (d) => (out += d));
 		if (child.stderr) child.stderr.on('data', (d) => (out += d));
 		child.on('error', (e) => {
-			clearTimeout(timer);
+			window.clearTimeout(timer);
 			resolve({ code: -1, out: e.message });
 		});
 		child.on('close', (code) => {
-			clearTimeout(timer);
+			window.clearTimeout(timer);
 			resolve({ code, out });
 		});
 	});
@@ -1523,7 +1532,7 @@ function waitForPort(port, ms) {
 			sock.once('error', () => {
 				sock.destroy();
 				if (Date.now() > until) resolve(false);
-				else setTimeout(tryOnce, 1000);
+				else window.setTimeout(tryOnce, 1000);
 			});
 		};
 		tryOnce();
@@ -1546,7 +1555,7 @@ async function openInTopSpin(topspinPath, targets, log, hooks) {
 		let dir = false;
 		try {
 			dir = fs.statSync(t).isDirectory();
-		} catch (e) {
+		} catch {
 			/* a file that is not there yet: as given */
 		}
 		return dir ? spectraInFolder(t) : [topspinDataset(t)];
@@ -1555,7 +1564,7 @@ async function openInTopSpin(topspinPath, targets, log, hooks) {
 		log(`No Bruker spectra (pdata or acqu) found in ${[].concat(targets).join('  ')}`);
 		return 0;
 	}
-	let rest = sets;
+	let rest;
 	if (ts.sendgui) {
 		const first = await topspinSend(ts, 'rew', sets[0], h.spawn);
 		if (first.code === 0) {
@@ -1698,7 +1707,7 @@ async function markOtherRead(gmail, cfg, log, seen) {
 	if (other.length) log(`Marked ${other.length} other message(s) from ${cfg.senderEmail} as read (no archive in them)`);
 }
 
-const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleepMs = (ms) => new Promise((r) => window.setTimeout(r, ms));
 
 /**
  * Unpacks and opens archives. `only` = names of the archives downloaded in this run: nothing else
@@ -1827,7 +1836,7 @@ async function testMailLogin(mail, hooks) {
 		try {
 			const message = await gmail.getMessage(id);
 			if (isTrustedSender(headerValue(message, 'from'), mail.senders)) checked.push(senderAuthentication(message));
-		} catch (e) {
+		} catch {
 			/* the check is informative only */
 		}
 	}
@@ -1885,10 +1894,10 @@ class NmrDownloaderPlugin extends obsidian.Plugin {
 		let gs;
 		try {
 			gs = this.globalShortcutApi();
-		} catch (e) {
+		} catch {
 			return { ok: false, why: 'this Obsidian version does not let plugins set system shortcuts' };
 		}
-		let done = false;
+		let done;
 		try {
 			done = gs.register(acc, () => this.runDownload({ fromShortcut: true }));
 		} catch (e) {
@@ -1903,7 +1912,7 @@ class NmrDownloaderPlugin extends obsidian.Plugin {
 		if (!this.registeredShortcut) return;
 		try {
 			this.globalShortcutApi().unregister(this.registeredShortcut);
-		} catch (e) {
+		} catch {
 			/* Obsidian is closing */
 		}
 		this.registeredShortcut = null;
@@ -1914,7 +1923,7 @@ class NmrDownloaderPlugin extends obsidian.Plugin {
 		if (this.testHooks && this.testHooks.notify) return this.testHooks.notify(text);
 		try {
 			new window.Notification('NMR Downloader', { body: String(text).slice(0, 300) });
-		} catch (e) {
+		} catch {
 			/* no system messages: the notices in Obsidian remain */
 		}
 	}
@@ -1928,7 +1937,7 @@ class NmrDownloaderPlugin extends obsidian.Plugin {
 		const lines = [];
 		const log = (m) => {
 			lines.push(m);
-			console.log('[NMR Downloader]', m);
+			console.debug('[NMR Downloader]', m);
 		};
 		const list = [].concat(paths).map(cleanPath).filter(Boolean);
 		const missing = list.filter((p) => !fs.existsSync(p));
@@ -1938,7 +1947,7 @@ class NmrDownloaderPlugin extends obsidian.Plugin {
 		}
 		const waiting = new obsidian.Notice('TopSpin: opening the spectra, please wait...', 0);
 		const status = (m) => waiting.setMessage('TopSpin: ' + m + ' - please wait...');
-		let n = 0;
+		let n;
 		try {
 			n = await openInTopSpin(this.settings.topspinPath, list, log, { status });
 		} finally {
@@ -1963,7 +1972,7 @@ class NmrDownloaderPlugin extends obsidian.Plugin {
 		const ids = noteFieldNumbers(text, 'NMR_id');
 		const s = this.settings;
 		const found = [];
-		let byPage = null;
+		let byPage;
 		if (s.pageFolders) {
 			byPage = this.pageSpectra(f.basename, text);
 			if (byPage.error && !ids.length) {
@@ -2024,7 +2033,6 @@ class NmrDownloaderPlugin extends obsidian.Plugin {
 
 	/** Asks for a folder path (paste from Explorer) and opens it in TopSpin. */
 	askAndOpenTopSpin() {
-		const plugin = this;
 		const modal = new obsidian.Modal(this.app);
 		modal.titleEl.setText('Open in TopSpin');
 		let value = '';
@@ -2037,14 +2045,14 @@ class NmrDownloaderPlugin extends obsidian.Plugin {
 				t.inputEl.addEventListener('keydown', (e) => {
 					if (e.key === 'Enter') {
 						modal.close();
-						plugin.openTopSpin(value);
+						this.openTopSpin(value);
 					}
 				});
 			});
 		new obsidian.Setting(modal.contentEl).addButton((b) =>
 			b.setButtonText('Open').setCta().onClick(() => {
 				modal.close();
-				plugin.openTopSpin(value);
+				this.openTopSpin(value);
 			})
 		);
 		modal.open();
@@ -2174,13 +2182,13 @@ class NmrDownloaderPlugin extends obsidian.Plugin {
 		if (this.testHooks && this.testHooks.openUrl) return this.testHooks.openUrl(url);
 		try {
 			await navigator.clipboard.writeText(url);
-		} catch (e) {
+		} catch {
 			/* clipboard is optional */
 		}
 		new obsidian.Notice('Google sign-in opens in your browser. (The link is also copied to the clipboard.)', 8000);
 		try {
 			require('electron').shell.openExternal(url);
-		} catch (e) {
+		} catch {
 			window.open(url);
 		}
 	}
@@ -2211,7 +2219,7 @@ class NmrDownloaderPlugin extends obsidian.Plugin {
 		const log = (m) => {
 			m = hide(m);
 			lines.push(m);
-			console.log('[NMR Downloader]', m);
+			console.debug('[NMR Downloader]', m);
 			status(String(m).split('\n')[0]);
 		};
 		cfg.topspinHooks = Object.assign({}, cfg.topspinHooks, { status });
@@ -2308,7 +2316,7 @@ class NmrSettingTab extends obsidian.PluginSettingTab {
 							let account = '';
 							try {
 								account = (await client.profile()).emailAddress || '';
-							} catch (e) {
+							} catch {
 								account = '';
 							}
 							if (!this.plugin.writeSignIn(tok.refreshToken, account)) {

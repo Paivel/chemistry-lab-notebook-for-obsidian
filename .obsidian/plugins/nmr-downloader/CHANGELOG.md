@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.9 — 2026-12-12
+Prepared for the Obsidian community directory (its warnings); downloads, unpacking and opening the spectra work as before.
+- Sign-in, waiting for TopSpin and the pauses use the window's timers (pop-out windows).
+- File names and paths are checked for control characters with a small function instead of a control-character regular expression (same result).
+- The progress lines in the developer console are debug messages; a credentials file that cannot be read keeps the original error as its cause; no alias of `this`; unused variables and initial values removed (also in the copy of the secret store shared with TLC Photo Inbox).
+
 ## 1.8.8 — 2026-11-22
 - **New — Shortcut in every program.** Settings → Run: **Record** a key combination (for example Ctrl+Alt+Shift+N) or type it; the download then starts from any program, also with Obsidian minimized (Obsidian must be running). A mouse button can send the same keys (Logi Options+: keyboard-shortcut action for all applications). While Obsidian is in the background, system notifications tell when the download starts, how it ended, and when the settings are unfinished or a download is already running. Keys taken by another program (or by the plugin in another open vault) are reported in the setting with the reason; **Clear** or an empty field turns it off, and the keys are released when the plugin is disabled. While recording, the old keys are let go (so pressing them does not start a download); Escape, closing the settings or redrawing them ends the recording and keeps the old keys.
 - Checks: key recording and normalization, taken and invalid keys, no system shortcut API, Record/Clear, notifications only from the shortcut while Obsidian is in the background (shortcut test 31/31); verified in Obsidian 1.15.1 on Linux (X11) with system-level key presses, also with another program in front, and with the settings closed during recording.
