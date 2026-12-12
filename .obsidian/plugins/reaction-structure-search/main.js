@@ -1195,7 +1195,8 @@ function resolveLabel(label, outer) {
   return null;
 }
 
-module.exports = { substituent, reagent, reagentStructure, parseAgentText, resolveLabel, isCaption, hasAdductDot, standaloneLabel, LOOKUP_SOURCE: { name: DATA.source, commit: DATA.commit, license: DATA.license } };
+const LOOKUP_SOURCE = { name: DATA.source, commit: DATA.commit, license: DATA.license };
+module.exports = { substituent, reagent, reagentStructure, parseAgentText, resolveLabel, isCaption, hasAdductDot, standaloneLabel, LOOKUP_SOURCE };
 
 };
 __modules["shared/cdx/reactio-record.js"] = function (module, exports) {
@@ -1320,8 +1321,9 @@ __modules["reaction-structure-search/src/core.js"] = function (module, exports) 
 
 const fs = require("fs");
 const path = require("path");
+const nodeTimers = require("timers");
 // the window's timers in Obsidian (pop-out windows); Node's own when the validation scripts load this file
-const timerHost = typeof window !== "undefined" && typeof window.setTimeout === "function" ? window : require("timers");
+const timerHost = typeof window !== "undefined" && typeof window.setTimeout === "function" ? window : nodeTimers;
 const X = __require("shared/cdx/cdx-reader.js");
 const { cdxmlToCdx } = __require("shared/cdx/cdxml-to-cdx.js");
 const { chemDrawStem, reactionPrefix, newestOfDuplicates } = __require("shared/cdx/note-match.js");
@@ -5524,7 +5526,8 @@ __modules["reaction-structure-search/src/main.js"] = function (module, exports) 
 const { Plugin, Modal, ItemView, PluginSettingTab, Setting, Notice, TFolder } = require("obsidian");
 const fs = require("fs");
 const path = require("path");
-const { loadRDKit } = __require("reaction-structure-search/src/vendor/rdkit.js");
+const rdkit = __require("reaction-structure-search/src/vendor/rdkit.js");
+const { loadRDKit } = rdkit;
 const core = __require("reaction-structure-search/src/core.js");
 const { RDKitChemistry, ensureIndex, searchReactions, searchStructure } = core;
 const { registerOrdExport, addOrdSettings } = __require("reaction-structure-search/src/ord/ui.js");

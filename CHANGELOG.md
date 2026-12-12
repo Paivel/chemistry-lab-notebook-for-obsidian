@@ -4,6 +4,7 @@ Each version of the vault is a GitHub release with two archives: `Chemistry-Lab-
 
 ## Unreleased
 
+- Reaction Structure Search 1.9.16: its sources are written as ES modules (`import` instead of `require()`), for the Obsidian community directory; search, the index and the ORD and PubChem exports are unchanged.
 - CDX Scheme Image 1.8.17: its sources are written as ES modules (`import` instead of `require()`), for the Obsidian community directory; pictures, fields and notes are unchanged.
 - README, NOTICE, Vault Components and the plugin READMEs: the former names of CDX Scheme Image, Kanban Day Planner and TLC Photo Inbox are no longer mentioned.
 
