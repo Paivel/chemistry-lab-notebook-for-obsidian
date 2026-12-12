@@ -2,6 +2,10 @@
 
 Each version of the vault is a GitHub release with two archives: `Chemistry-Lab-Notebook-<version>.zip`, the whole vault for a new start, and `Plugins-update-<version>.zip`, the notebook's own plugins without their settings for updating an existing vault (see [docs/updating.md](docs/updating.md)).
 
+## Unreleased
+
+- README, NOTICE, Vault Components and the plugin READMEs: the former names of CDX Scheme Image, Kanban Day Planner and TLC Photo Inbox are no longer mentioned.
+
 ## v1.1 — 2026-12-12
 
 All the notebook's own plugins are now in Obsidian's community plugin directory, each with its own GitHub repository; in a vault they update in *Settings → Community plugins → Check for updates*.

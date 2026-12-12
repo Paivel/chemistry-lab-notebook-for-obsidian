@@ -99,7 +99,7 @@ Keeps the note file name and its first heading synchronized. In this vault it is
 The published Kanban plugin, unmodified: Markdown-backed Kanban boards (e.g., [[Plans board]]), cards moved between lists. Kanban Day Planner turns the [[Plan Kanban]] board into a day planner.
 
 ### Kanban Day Planner
-*Developed for this vault* (formerly *Kanban Planner Custom*, plugin folder `kanban-planner-custom`; now `kanban-day-planner`; included in the vault; also in Obsidian's [community plugin directory](https://community.obsidian.md/plugins/kanban-day-planner)). Creates a list for each day on the [[Plan Kanban]] board. Every week it moves unfinished tasks to **Unsorted** and adds priority labels to them. It can open a panel in the right sidebar that shows today's tasks, a button that opens the Kanban board with tasks, and buttons that open the journals.
+*Developed for this vault* (included in the vault; also in Obsidian's [community plugin directory](https://community.obsidian.md/plugins/kanban-day-planner)). Creates a list for each day on the [[Plan Kanban]] board. Every week it moves unfinished tasks to **Unsorted** and adds priority labels to them. It can open a panel in the right sidebar that shows today's tasks, a button that opens the Kanban board with tasks, and buttons that open the journals.
 The two tags it adds to tasks moved back to **Unsorted** are set in its settings:
 ![[Vault Components-11.png]]
 ![[Vault Components-13.png]]

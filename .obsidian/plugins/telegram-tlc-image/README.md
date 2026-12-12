@@ -1,6 +1,6 @@
 # TLC Photo Inbox
 
-*Formerly "Telegram TLC Image". Uses the Telegram Bot API with your own bot; not affiliated with or endorsed by Telegram.*
+*Uses the Telegram Bot API with your own bot; not affiliated with or endorsed by Telegram.*
 
 Puts photos of TLC plates from your phone into the TLC table of the matching reaction note (`Journal/`) through a Telegram bot of your own, and turns other messages sent to the bot into notes. No other Telegram plugin is needed.
 
