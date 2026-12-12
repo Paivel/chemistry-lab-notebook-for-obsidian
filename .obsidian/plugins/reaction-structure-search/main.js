@@ -2943,16 +2943,16 @@ async function waitForDataviewIndex(app, api, timeoutMs = INDEX_WAIT_MS) {
   if (!api.index || api.index.initialized !== false) return;
   await new Promise((resolve, reject) => {
     let ref = null;
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       if (ref) app.metadataCache.offref(ref);
       reject(new SelectionError("Dataview is still indexing the vault. Try again in a few seconds."));
     }, timeoutMs);
     ref = app.metadataCache.on("dataview:index-ready", () => {
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       app.metadataCache.offref(ref);
       resolve();
     });
-    if (api.index.initialized) { clearTimeout(timer); app.metadataCache.offref(ref); resolve(); }
+    if (api.index.initialized) { window.clearTimeout(timer); app.metadataCache.offref(ref); resolve(); }
   });
 }
 

@@ -23591,7 +23591,7 @@ function makeParagraph(options = {}) {
 function formatNmrRuns(text) {
   // a hyphen between two numbers is a range (en dash); a hyphen before a number at the start or after a space,
   // bracket, comma or semicolon is a minus sign (ACS: δ −60.60)
-  const normalized = String(text).replace(/(?<=\d)-(?=\d)/g, "–").replace(/(^|[\s(\[,;=])-(?=\.?\d)/g, "$1\u2212");
+  const normalized = String(text).replace(/(?<=\d)-(?=\d)/g, "–").replace(/(^|[\s([,;=])-(?=\.?\d)/g, "$1\u2212");
   return normalized.split(/(\bJ\b)/).filter(Boolean).map(part => makeRun(part, { italics: part === "J" }));
 }
 
@@ -23670,7 +23670,7 @@ function dynamicRuns(key, data, style = {}) {
 }
 
 function styledContentRuns(content, data, style = {}) {
-  const parts = String(content).split(/(\[\[[^\[\]]+\]\])/);
+  const parts = String(content).split(/(\[\[[^[\]]+\]\])/);
   const runs = [];
   for (const part of parts) {
     if (!part) continue;
@@ -23689,10 +23689,11 @@ function styledContentRuns(content, data, style = {}) {
 const SEPARATOR_RANK = { ",": 1, ";": 2, ".": 3 };
 function dropEmptySections(line, data) {
   const empty = (key) => (Object.prototype.hasOwnProperty.call(NMR_CONFIG, key) || key === "HRMS") && !data[key];
-  let text = String(line).replace(/\[\[([^\[\]]+)\]\]/g, (m, key) => (empty(key.trim()) ? "\u0000" : m));
-  if (!text.includes("\u0000")) return String(line);
+  // an empty section is marked with a private-use character (U+E000), which never occurs in notes
+  let text = String(line).replace(/\[\[([^[\]]+)\]\]/g, (m, key) => (empty(key.trim()) ? "\uE000" : m));
+  if (!text.includes("\uE000")) return String(line);
   // empty sections next to each other are one gap: of all the separators around and between them the strongest stays
-  text = text.replace(/(\s*[;,.])?[ \t]*\u0000(?:[ \t]*[;,.]?[ \t]*\u0000)*([ \t]*[;,.])?/g, (m, before, after) => {
+  text = text.replace(/(\s*[;,.])?[ \t]*\uE000(?:[ \t]*[;,.]?[ \t]*\uE000)*([ \t]*[;,.])?/g, (m, before, after) => {
     const a = before ? before.trim() : ""; const b = after ? after.trim() : "";
     if (!a || !b) return "";
     const inner = m.slice(before ? before.length : 0, m.length - (after ? after.length : 0)).match(/[;,.]/g) || [];
@@ -23719,7 +23720,7 @@ function unitOfMissingMass(line, data) {
 function renderFormulaLine(line, data) {
   line = unitOfMissingMass(line, data);
   const stripped = String(line).trim();
-  const special = stripped.match(/^\[\[([^\[\]]+)\]\]([.;,]?)$/);
+  const special = stripped.match(/^\[\[([^[\]]+)\]\]([.;,]?)$/);
   if (special) {
     const key = special[1].trim();
     if (Object.prototype.hasOwnProperty.call(NMR_CONFIG, key) || key === "HRMS") {
@@ -23728,7 +23729,7 @@ function renderFormulaLine(line, data) {
     }
   }
 
-  const tokens = dropEmptySections(line, data).split(/(\*\*.*?\*\*|(?<!\*)\*[^*\n]+?\*(?!\*)|\[\[[^\[\]]+\]\])/);
+  const tokens = dropEmptySections(line, data).split(/(\*\*.*?\*\*|(?<!\*)\*[^*\n]+?\*(?!\*)|\[\[[^[\]]+\]\])/);
   const runs = [];
   for (const token of tokens) {
     if (!token) continue;
@@ -24122,16 +24123,16 @@ async function waitForDataviewIndex(app, api, timeoutMs = INDEX_WAIT_MS) {
   if (!api.index || api.index.initialized !== false) return;
   await new Promise((resolve, reject) => {
     let ref = null;
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       if (ref) app.metadataCache.offref(ref);
       reject(new SelectionError("Dataview is still indexing the vault. Try again in a few seconds."));
     }, timeoutMs);
     ref = app.metadataCache.on("dataview:index-ready", () => {
-      clearTimeout(timer);
+      window.clearTimeout(timer);
       app.metadataCache.offref(ref);
       resolve();
     });
-    if (api.index.initialized) { clearTimeout(timer); app.metadataCache.offref(ref); resolve(); }
+    if (api.index.initialized) { window.clearTimeout(timer); app.metadataCache.offref(ref); resolve(); }
   });
 }
 

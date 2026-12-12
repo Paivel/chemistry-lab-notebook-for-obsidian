@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.13 — 2026-12-12
+- Waiting for the Dataview index uses `window.setTimeout` / `window.clearTimeout` (the shared Dataview helper, as in Chemistry Word Report 1.2.5); search and exports are unchanged.
+
 ## 1.9.12 — 2026-12-12
 - The shared ChemDraw reader: two regular expressions written without unnecessary escapes or a literal no-break space (the same change as in CDX Scheme Image 1.8.16); search and exports are unchanged.
 
