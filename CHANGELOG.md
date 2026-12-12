@@ -7,7 +7,7 @@ Each version of the vault is a GitHub release with two archives: `Chemistry-Lab-
 - Reactio Draw plugin 0.12.0 with Reactio Draw 1.17 (η bonds to metals, dative bonds, Figure for LaTeX, label font sizes).
 - Chemistry Word Report 1.2.6: small code changes for the Obsidian community directory, including two removed Internet Explorer code paths in the bundled docx library (see THIRD_PARTY_LICENSES/SOURCES.md); reports are unchanged.
 - CDX Scheme Image 1.8.16 and Reaction Structure Search 1.9.15: small code changes for the Obsidian community directory; pictures, search and exports are unchanged. Both are described as working with .cdx and .cdxml files (Reactio Draw, ChemDraw).
-- Kanban Day Planner 0.1.2: small code changes for the Obsidian community directory; the board and the Today panel work as before.
+- Kanban Day Planner 0.1.3: small code and style changes for the Obsidian community directory; the board and the Today panel look and work as before.
 - Template Guard 1.4.2: small code changes after its review in the Obsidian community directory, where it is now published; nothing changes for the user.
 - ELN Archive Export 1.7.3: prepared for the Obsidian community directory (styles in `styles.css`, no HTML written from text, Node modules loaded once, window timers); archives unchanged.
 - README and `docs/updating.md`: archive names of v1.0, link to the latest release.

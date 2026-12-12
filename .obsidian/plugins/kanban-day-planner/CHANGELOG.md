@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3 — 2026-12-12
+- `styles.css` without `!important` and without `all: unset` (the directory's CSS check): the rules are made more specific instead. Checked in Obsidian 1.15.1 with Kanban: the computed styles of the Today panel, the board's checkboxes and the task checkboxes in notes (reading view and live preview) are the same as in 0.1.2.
+
 ## 0.1.2 — 2026-12-12
 Prepared for the Obsidian community directory (its warnings); the board and the Today panel work as before.
 - The yellow and red tag badges are created in the board's own window (pop-out windows).
