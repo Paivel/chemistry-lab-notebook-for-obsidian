@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.14 — 2026-12-12
+Prepared for the Obsidian community directory (its warnings); search and exports are unchanged.
+- The index cache and the search's pauses use the window's timers in Obsidian (pop-out windows) and Node's in the validation scripts.
+- Regular expressions without unnecessary escapes; unused variables, imports and an unused helper (`loadReactionSide`) removed.
+- Described as searching `.cdx` and `.cdxml` files (Reactio Draw, ChemDraw).
+
 ## 1.9.13 — 2026-12-12
 - Waiting for the Dataview index uses `window.setTimeout` / `window.clearTimeout` (the shared Dataview helper, as in Chemistry Word Report 1.2.5); search and exports are unchanged.
 

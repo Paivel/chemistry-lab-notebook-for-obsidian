@@ -1,6 +1,6 @@
 # Reaction Structure Search
 
-Obsidian desktop plugin for a lab notebook whose reactions are drawn in ChemDraw (`.cdx` or `.cdxml`). It turns the ChemDraw files into a local reaction database with two uses:
+Obsidian desktop plugin for a lab notebook whose reactions are saved as `.cdx` or `.cdxml` files (Reactio Draw, ChemDraw). It turns these files into a local reaction database with three uses:
 
 1. **Search** the reaction notes by structure or by reaction drawn in Reactio Draw (exact and substructure, reactants, products, whole reactions).
 2. **Export** selected reactions as an [Open Reaction Database](https://open-reaction-database.org) (ORD) dataset.

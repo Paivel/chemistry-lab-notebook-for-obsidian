@@ -1320,6 +1320,8 @@ __modules["reaction-structure-search/src/core.js"] = function (module, exports) 
 
 const fs = require("fs");
 const path = require("path");
+// the window's timers in Obsidian (pop-out windows); Node's own when the validation scripts load this file
+const timerHost = typeof window !== "undefined" && typeof window.setTimeout === "function" ? window : require("timers");
 const X = __require("shared/cdx/cdx-reader.js");
 const { cdxmlToCdx } = __require("shared/cdx/cdxml-to-cdx.js");
 const { chemDrawStem, reactionPrefix, newestOfDuplicates } = __require("shared/cdx/note-match.js");
@@ -2011,8 +2013,8 @@ function fileStamp(filePath) {
 }
 
 function touchIndexCache() {
-  if (indexCache.timer) clearTimeout(indexCache.timer);
-  indexCache.timer = setTimeout(() => { indexCache.entry = null; indexCache.timer = null; }, INDEX_CACHE_MS);
+  if (indexCache.timer) timerHost.clearTimeout(indexCache.timer);
+  indexCache.timer = timerHost.setTimeout(() => { indexCache.entry = null; indexCache.timer = null; }, INDEX_CACHE_MS);
   if (indexCache.timer && typeof indexCache.timer.unref === "function") indexCache.timer.unref();
 }
 
@@ -2032,7 +2034,7 @@ function cachedIndex(indexPath) {
 
 function clearIndexCache() {
   indexCache.entry = null;
-  if (indexCache.timer) clearTimeout(indexCache.timer);
+  if (indexCache.timer) timerHost.clearTimeout(indexCache.timer);
   indexCache.timer = null;
 }
 
@@ -2042,7 +2044,7 @@ function makeYielder(budgetMs = 50) {
   let last = Date.now();
   const tick = typeof MessageChannel === "function"
     ? () => new Promise((resolve) => { const channel = new MessageChannel(); channel.port1.onmessage = () => { channel.port1.close(); resolve(); }; channel.port2.postMessage(0); })
-    : () => new Promise((resolve) => setTimeout(resolve, 0));
+    : () => new Promise((resolve) => timerHost.setTimeout(resolve, 0));
   return async () => {
     if (Date.now() - last < budgetMs) return false;
     await tick();
@@ -2788,19 +2790,6 @@ function assignQueries(chemistry, queries, components, mode, stereo, keyCache, v
   } finally {
     for (const molecule of molecules.values()) safeDelete(molecule);
   }
-}
-
-// (kept for tests and other callers: molecules in, the same matching as before)
-function loadReactionSide(chemistry, reaction, role) {
-  const molecules = [];
-  for (const component of sideComponents(reaction, role)) {
-    try {
-      molecules.push({ molecule: moleculeForMatching(chemistry, component), canonicalSmiles: component.isomericSmiles || component.canonicalSmiles, uncertain: component.uncertain });
-    } catch (_) {
-      // Skip only the unreadable component, matching the original backend.
-    }
-  }
-  return molecules;
 }
 
 async function searchReactions(index, chemistry, query, mode = "substructure", options = {}) {
@@ -3829,14 +3818,14 @@ function graphOf(core, legacyById, obj) {
 
 // A name that marks a racemate / relative configuration: rac-, (±), rel-, (6bSR,10aRS)
 function racemic(name) {
-  return /(^|[\s(,\[-])(rac|rel)[-\s)]|\(±\)|\(\+\/-\)|\b\d*[a-z]?(RS|SR|R\*|S\*)\b/.test(String(name || ''));
+  return /(^|[\s(,[-])(rac|rel)[-\s)]|\(±\)|\(\+\/-\)|\b\d*[a-z]?(RS|SR|R\*|S\*)\b/.test(String(name || ''));
 }
 
 /** What the name says about the drawn stereocentres: 'rac' (racemic mixture), 'rel' (relative configuration, one
  * enantiomer of unknown absolute configuration) or null (as drawn) */
 function stereoKind(name) {
   if (!racemic(name)) return null;
-  return /(^|[\s(,\[-])rel[-\s)]/.test(String(name || '')) ? 'rel' : 'rac';
+  return /(^|[\s(,[-])rel[-\s)]/.test(String(name || '')) ? 'rel' : 'rac';
 }
 const STEREO_DETAILS = {
   rac: 'racemic mixture: the drawn stereocentres give the relative configuration',
@@ -4291,7 +4280,7 @@ function buildReaction(args) {
     const own = field(key);
     if (own) { notes.push(`${key}: "${own}" from the note`); return { text: own, source: 'note' }; }
     if (isDup(key)) return { text: '', source: null }; // written twice: left out, not replaced by the file's value
-    if (fromFile === undefined) { try { fromFile = fileConditions(doc, rd); } catch (e) { fromFile = null; } }
+    if (fromFile === undefined) { try { fromFile = fileConditions(doc, rd); } catch { fromFile = null; } }
     const v = fromFile && fromFile.values[key];
     if (!v) return { text: '', source: null };
     const where = fromFile.source === 'caption' ? 'the reaction file (caption)' : 'the reaction file (Reactio Draw record)';
@@ -4660,7 +4649,7 @@ const AUTHOR_KEYS = ['authorName', 'authorEmail', 'orcid', 'organization', 'city
 const authorStorageKey = (app) => `reaction-structure-search:ord-author:${app.vault.getName ? app.vault.getName() : ''}`;
 
 function loadAuthor(app) {
-  try { return JSON.parse(window.localStorage.getItem(authorStorageKey(app)) || '{}') || {}; } catch (e) { return {}; }
+  try { return JSON.parse(window.localStorage.getItem(authorStorageKey(app)) || '{}') || {}; } catch { return {}; }
 }
 function saveAuthor(app, author) {
   try { window.localStorage.setItem(authorStorageKey(app), JSON.stringify(author)); } catch (e) { console.warn('ORD export: could not save the author details', e); }
@@ -5256,7 +5245,7 @@ const fs = require('fs');
 const path = require('path');
 const { selectNotes } = __require("shared/obsidian/dataview-select.js");
 const { newRunFolder } = __require("reaction-structure-search/src/run-folder.js");
-const { collectProducts, makeRecords, checkInputs, normaliseDoi, ID_SCHEMES, DOI_RE } = __require("reaction-structure-search/src/pubchem/records.js");
+const { collectProducts, makeRecords, checkInputs, ID_SCHEMES } = __require("reaction-structure-search/src/pubchem/records.js");
 const W = __require("reaction-structure-search/src/pubchem/writers.js");
 
 const PUBCHEM_DEFAULTS = { prefix: '', idScheme: 'article', outputFolder: 'Export/PubChem', lastExportPrefix: '', lastExportScheme: '', perNote: {} };
@@ -5378,7 +5367,7 @@ class PubchemExportModal extends Modal {
     if (!this.svgCache.has(rec.smiles)) {
       let svg = '';
       let mol = null;
-      try { mol = this.ctx.chemistry.moleculeFromSmiles(rec.smiles); svg = this.ctx.chemistry.svg(mol); } catch (e) { svg = ''; } finally { if (mol) mol.delete(); }
+      try { mol = this.ctx.chemistry.moleculeFromSmiles(rec.smiles); svg = this.ctx.chemistry.svg(mol); } catch { svg = ''; } finally { if (mol) mol.delete(); }
       this.svgCache.set(rec.smiles, svg);
     }
     return this.svgCache.get(rec.smiles);
