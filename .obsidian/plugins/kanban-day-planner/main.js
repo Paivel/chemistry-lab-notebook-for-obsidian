@@ -65,7 +65,7 @@ function splitBodyIntoBlocks(body) {
   let current = [];
 
   for (const line of lines) {
-    if (/^-\s\[[ xX\/-]\]/.test(line)) {
+    if (/^-\s\[[ xX/-]\]/.test(line)) {
       if (current.length) {
         blocks.push(current.join("\n").trim());
         current = [];
@@ -126,7 +126,7 @@ function getTodayTitle() {
 
 function getFirstTaskStatus(block) {
   const firstLine = block.split("\n")[0];
-  const m = firstLine.match(/^(\s*-\s\[)([ xX\/-])(\]\s.*)$/);
+  const m = firstLine.match(/^(\s*-\s\[)([ xX/-])(\]\s.*)$/);
   return m ? m[2] : null;
 }
 
@@ -142,7 +142,7 @@ function cycleFirstTaskStatusInBlock(block) {
   const lines = block.split("\n");
   if (!lines.length) return block;
 
-  const m = lines[0].match(/^(\s*-\s\[)([ xX\/-])(\]\s.*)$/);
+  const m = lines[0].match(/^(\s*-\s\[)([ xX/-])(\]\s.*)$/);
   if (!m) return block;
 
   const next = cycleStatusChar(m[2]);
@@ -151,7 +151,7 @@ function cycleFirstTaskStatusInBlock(block) {
 }
 
 function cycleTaskStatusInLine(line) {
-  const m = line.match(/^(\s*-\s\[)([ xX\/-])(\]\s.*)$/);
+  const m = line.match(/^(\s*-\s\[)([ xX/-])(\]\s.*)$/);
   if (!m) return line;
 
   const next = cycleStatusChar(m[2]);
@@ -169,7 +169,7 @@ function cycleTaskStatusInBlockByLineIndex(block, lineIndex) {
 function parseTaskBlock(block) {
   const lines = block.split("\n");
   const firstLine = lines[0] || "";
-  const m = firstLine.match(/^\s*-\s\[[ xX\/-]\]\s*(.*)$/);
+  const m = firstLine.match(/^\s*-\s\[[ xX/-]\]\s*(.*)$/);
 
   const subtasks = [];
   const extraLines = [];
@@ -191,7 +191,7 @@ function parseTaskBlock(block) {
     const line = lines[i];
     const trimmedLeft = line.replace(/^\s+/, "");
 
-    const taskMatch = trimmedLeft.match(/^-\s\[([ xX\/-])\]\s*(.*)$/);
+    const taskMatch = trimmedLeft.match(/^-\s\[([ xX/-])\]\s*(.*)$/);
     if (taskMatch) {
       subtasks.push({
         lineIndex: i,
@@ -228,11 +228,6 @@ function escapeRegExp(text) {
 function hasTag(block, tag) {
   const regex = new RegExp(`(^|\\s)${escapeRegExp(tag)}(?=\\s|$)`);
   return regex.test(block);
-}
-
-function replaceTag(block, fromTag, toTag) {
-  const regex = new RegExp(`(^|\\s)${escapeRegExp(fromTag)}(?=\\s|$)`, "g");
-  return block.replace(regex, (match, prefix) => `${prefix}${toTag}`);
 }
 
 function addTagToFirstTaskLine(block, tag) {
@@ -304,8 +299,8 @@ function sortUnsortedBlocks(blocks, firstTagValue, repeatedTagValue) {
   return [...blocks].sort((a, b) => rank(a) - rank(b));
 }
 
-function createTagBadge(tag, variant) {
-  const span = document.createElement("span");
+function createTagBadge(doc, tag, variant) {
+  const span = doc.createElement("span");
   span.className = `kanban-inline-tag kanban-inline-tag-${variant}`;
   span.setAttribute("data-tag-badge", "true");
   span.setAttribute("data-tag-variant", variant);
@@ -315,6 +310,7 @@ function createTagBadge(tag, variant) {
 
 function decorateTagBadges(rootEl, firstTag, repeatedTag) {
   if (!firstTag && !repeatedTag) return;
+  const doc = rootEl.ownerDocument; // the board may be in a pop-out window
 
   const tags = [
     { tag: firstTag, variant: "yellow" },
@@ -335,11 +331,11 @@ function decorateTagBadges(rootEl, firstTag, repeatedTag) {
     if (!variant) continue;
     if (el.closest(".kanban-inline-tag")) continue;
 
-    const badge = createTagBadge(text, variant);
+    const badge = createTagBadge(doc, text, variant);
     el.replaceWith(badge);
   }
 
-  const walker = document.createTreeWalker(
+  const walker = doc.createTreeWalker(
     rootEl,
     NodeFilter.SHOW_TEXT,
     {
@@ -368,7 +364,7 @@ function decorateTagBadges(rootEl, firstTag, repeatedTag) {
 
   for (const textNode of textNodes) {
     const text = textNode.nodeValue;
-    const frag = document.createDocumentFragment();
+    const frag = doc.createDocumentFragment();
 
     let lastIndex = 0;
     let match;
@@ -382,21 +378,21 @@ function decorateTagBadges(rootEl, firstTag, repeatedTag) {
       const tagStart = matchStart + prefixLength;
 
       if (matchStart > lastIndex) {
-        frag.appendChild(document.createTextNode(text.slice(lastIndex, matchStart)));
+        frag.appendChild(doc.createTextNode(text.slice(lastIndex, matchStart)));
       }
 
       if (prefix) {
-        frag.appendChild(document.createTextNode(prefix));
+        frag.appendChild(doc.createTextNode(prefix));
       }
 
       const variant = variantByTag.get(tag) || "yellow";
-      frag.appendChild(createTagBadge(tag, variant));
+      frag.appendChild(createTagBadge(doc, tag, variant));
 
       lastIndex = tagStart + tag.length;
     }
 
     if (lastIndex < text.length) {
-      frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+      frag.appendChild(doc.createTextNode(text.slice(lastIndex)));
     }
 
     textNode.parentNode.replaceChild(frag, textNode);
@@ -936,7 +932,7 @@ this.addCommand({
     }
 
     return text.replace(settingsRegex, (full, jsonText) => {
-      let obj = {};
+      let obj;
       try {
         obj = JSON.parse(jsonText);
       } catch (e) {
@@ -1360,7 +1356,7 @@ ${JSON.stringify({
       let current = [];
 
       for (const line of lines) {
-        if (/^-\s\[[ xX\/-]\]/.test(line)) {
+        if (/^-\s\[[ xX/-]\]/.test(line)) {
           if (current.length) {
             blocks.push(current.join("\n").trim());
             current = [];

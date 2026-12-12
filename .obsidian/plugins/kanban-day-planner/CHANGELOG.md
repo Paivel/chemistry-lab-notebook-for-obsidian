@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — 2026-12-12
+Prepared for the Obsidian community directory (its warnings); the board and the Today panel work as before.
+- The yellow and red tag badges are created in the board's own window (pop-out windows).
+- Regular expressions without unnecessary escapes; an unused helper and an unused initial value removed.
+
 ## 0.1.1 — 2026-11-04
 - The plugin no longer offers its tags to other plugins: the modified Kanban (Kanban Custom) that read them for its card menu is replaced by the original Kanban in the notebook vault. The planner adds the rollback tags itself, as before, when it moves unfinished tasks to **Unsorted**; the Today panel reads them from the settings.
 
