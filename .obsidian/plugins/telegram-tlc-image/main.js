@@ -83,7 +83,7 @@ function request(https, { path, body, timeoutMs = 40000, raw = false, signal }) 
       res.on('end', () => {
         const buf = Buffer.concat(chunks);
         if (raw) { if (res.statusCode === 200) resolve(buf); else reject(new Error(`download failed (${res.statusCode})`)); return; }
-        try { resolve(JSON.parse(buf.toString('utf8'))); } catch (e) { reject(new Error(`bad answer from Telegram (${res.statusCode})`)); }
+        try { resolve(JSON.parse(buf.toString('utf8'))); } catch { reject(new Error(`bad answer from Telegram (${res.statusCode})`)); }
       });
     });
     req.on('timeout', () => req.destroy(new Error('timeout')));
@@ -132,7 +132,7 @@ class TlcBot {
       let res;
       try {
         res = await this.api('getUpdates', { offset: this.offset, timeout: 25, allowed_updates: ['message', 'callback_query'] }, { signal: this.abort.signal });
-      } catch (e) {
+      } catch {
         if (!this.running) return;
         await sleep(5000); continue;
       }
@@ -405,9 +405,19 @@ const BLOCKED_EXT = new Set(['exe', 'msi', 'msix', 'appx', 'bat', 'cmd', 'com', 
   'settingcontent-ms', 'gadget', 'xll', 'xlam', 'docm', 'dotm', 'xlsm', 'xltm', 'pptm', 'potm', 'ppsm', 'py', 'pyw', 'pyc', 'rb', 'pl', 'php',
   'desktop', 'run', 'workflow', 'action', 'terminal', 'webloc', 'css']);
 
+/** The text with each control character (U+0000–U+001F, U+007F) replaced by `by` */
+function replaceControls(text, by) {
+  let out = '';
+  for (const c of String(text)) {
+    const k = c.charCodeAt(0);
+    out += k < 0x20 || k === 0x7f ? by : c;
+  }
+  return out;
+}
+
 /** File name from Telegram made safe: no folders, no characters Windows or Obsidian links refuse */
 function safeName(name) {
-  let n = String(name || '').split(/[\\/]/).pop().replace(/[\x00-\x1f\x7f<>:"|?*#^[\]%`$]/g, '_').replace(/^[.\s]+/, '').trim().slice(0, 120);
+  let n = replaceControls(String(name || '').split(/[\\/]/).pop(), '_').replace(/[<>:"|?*#^[\]%`$]/g, '_').replace(/^[.\s]+/, '').trim().slice(0, 120);
   n = n.replace(/[.\s]+$/, ''); // Windows drops trailing dots and spaces ("evil.exe." would become evil.exe)
   if (/^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)(\.|$)/i.test(n)) n = `_${n}`; // reserved device names on Windows
   return n;
@@ -425,7 +435,7 @@ function textWithLinks(text, entities) {
   const t = String(text || '');
   // web links only; a URL with spaces, angle brackets, quotes or control characters is left out (the text stays);
   // brackets are encoded and escaped so the link cannot end early and start another one
-  const links = (entities || []).filter((e) => e.type === 'text_link' && typeof e.url === 'string' && /^https?:\/\/[^\s<>"`\\\x00-\x1f\x7f]+$/i.test(e.url)
+  const links = (entities || []).filter((e) => e.type === 'text_link' && typeof e.url === 'string' && /^https?:\/\/[^\s<>"`\\]+$/i.test(e.url) && replaceControls(e.url, '') === e.url
     && Number.isInteger(e.offset) && Number.isInteger(e.length) && e.offset >= 0 && e.length > 0 && e.offset + e.length <= t.length)
     .sort((a, b) => b.offset - a.offset);
   let out = t; let end = Infinity;
@@ -486,7 +496,7 @@ function capped(map, max = 500) {
   while (m.size > max) m.delete(m.keys().next().value);
   return m;
 }
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms) => new Promise((r) => window.setTimeout(r, ms));
 const safe = (text, token) => String(text || '').split(token || '\u0000').join('<token>');
 
 module.exports = { TlcBot, codeOf, captionCode, captionText, noteForCode, isImage, safeName, dayOf, textWithLinks, inert, LIST_BUTTON };
@@ -515,7 +525,7 @@ class SecretStore {
       const electron = require('electron');
       const ss = (electron.remote && electron.remote.safeStorage) || electron.safeStorage;
       return ss && ss.isEncryptionAvailable() ? ss : null;
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -528,7 +538,7 @@ class SecretStore {
   get(name) {
     try {
       return this.storage().getItem(this.key(name)) || '';
-    } catch (e) {
+    } catch {
       return '';
     }
   }
@@ -539,7 +549,7 @@ class SecretStore {
       if (value) this.storage().setItem(this.key(name), String(value));
       else this.storage().removeItem(this.key(name));
       return this.get(name) === String(value || '');
-    } catch (e) {
+    } catch {
       return false;
     }
   }
@@ -554,7 +564,7 @@ class SecretStore {
         if (!ss) return { value: '', state: 'unreadable' };
         const value = ss.decryptString(Buffer.from(raw.slice(5), 'base64'));
         return value ? { value, state: 'encrypted' } : { value: '', state: 'unreadable' };
-      } catch (e) {
+      } catch {
         return { value: '', state: 'unreadable' };
       }
     }
@@ -573,7 +583,7 @@ class SecretStore {
         stored = 'enc1:' + Buffer.from(ss.encryptString(String(value))).toString('base64');
         state = 'encrypted';
       }
-    } catch (e) {
+    } catch {
       stored = null;
       state = 'plain';
     }
@@ -666,43 +676,42 @@ module.exports = class TelegramTlcImagePlugin extends Plugin {
     const token = readSecret(this.app, "token");
     if (!token && tokenUnreadable(this.app)) { new Notice("TLC bot: the saved bot token cannot be read on this computer: paste it again in the settings.", 12000); return; }
     if (!/^\d{5,15}:[A-Za-z0-9_-]{30,}$/.test(token)) { if (token) new Notice("TLC bot: the token does not look like a Telegram bot token."); return; }
-    const plugin = this;
     const allowed = parseIds(readSecret(this.app, "allowed"));
     this.bot = new TlcBot({
       https: require("https"),
       token,
       allowed,
-      pairingCode: () => (plugin.pairing && plugin.pairing.until > Date.now() ? plugin.pairing.code : null),
+      pairingCode: () => (this.pairing && this.pairing.until > Date.now() ? this.pairing.code : null),
       // wrong codes end the pairing: a code of 6 digits cannot be guessed in 5 tries
       pairingFailed: () => {
-        if (!plugin.pairing) return;
-        plugin.pairing.failures = (plugin.pairing.failures || 0) + 1;
-        if (plugin.pairing.failures >= 5) { plugin.pairing = null; new Notice("TLC bot: pairing stopped after 5 wrong codes. Show a new code to pair again.", 10000); }
+        if (!this.pairing) return;
+        this.pairing.failures = (this.pairing.failures || 0) + 1;
+        if (this.pairing.failures >= 5) { this.pairing = null; new Notice("TLC bot: pairing stopped after 5 wrong codes. Show a new code to pair again.", 10000); }
       },
       addAllowed: (id) => {
         allowed.add(id);
-        writeSecret(plugin.app, "allowed", [...allowed].join(", "));
-        plugin.pairing = null;
+        writeSecret(this.app, "allowed", [...allowed].join(", "));
+        this.pairing = null;
         new Notice(`TLC bot: Telegram user ${id} paired.`);
-        if (plugin.settingTab && plugin.settingTab.containerEl.isShown()) plugin.settingTab.display();
+        if (this.settingTab && this.settingTab.containerEl.isShown()) this.settingTab.display();
       },
-      defaultProject: () => plugin.settings.defaultProject,
-      telegramFolder: () => plugin.settings.telegramFolder || "Telegram",
-      saveAttachment: (name, buffer) => plugin.saveAttachment(name, buffer),
-      reserveNote: (day) => plugin.reserveTelegramNote(day),
-      writeNote: (base, body, group) => plugin.writeTelegramNote(base, body, group),
-      allNotes: () => plugin.app.vault.getMarkdownFiles().filter((f) => plugin.isInFolder(f, plugin.settings.journalFolder)),
-      loadSelection: () => { try { return JSON.parse(readSecret(plugin.app, "selection") || "{}"); } catch (e) { return {}; } },
-      saveSelection: (obj) => writeSecret(plugin.app, "selection", Object.keys(obj).length ? JSON.stringify(obj) : ""),
-      loadPending: () => { try { return JSON.parse(readSecret(plugin.app, "pending") || "{}"); } catch (e) { return {}; } },
-      savePending: (obj) => writeSecret(plugin.app, "pending", Object.keys(obj).length ? JSON.stringify(obj) : ""),
-      queueInsert: (file, name, text) => plugin.queueInboxPhoto(file, name, text),
-      listNotes: (n) => plugin.app.vault.getMarkdownFiles()
-        .filter((f) => plugin.isInFolder(f, plugin.settings.journalFolder))
+      defaultProject: () => this.settings.defaultProject,
+      telegramFolder: () => this.settings.telegramFolder || "Telegram",
+      saveAttachment: (name, buffer) => this.saveAttachment(name, buffer),
+      reserveNote: (day) => this.reserveTelegramNote(day),
+      writeNote: (base, body, group) => this.writeTelegramNote(base, body, group),
+      allNotes: () => this.app.vault.getMarkdownFiles().filter((f) => this.isInFolder(f, this.settings.journalFolder)),
+      loadSelection: () => { try { return JSON.parse(readSecret(this.app, "selection") || "{}"); } catch { return {}; } },
+      saveSelection: (obj) => writeSecret(this.app, "selection", Object.keys(obj).length ? JSON.stringify(obj) : ""),
+      loadPending: () => { try { return JSON.parse(readSecret(this.app, "pending") || "{}"); } catch { return {}; } },
+      savePending: (obj) => writeSecret(this.app, "pending", Object.keys(obj).length ? JSON.stringify(obj) : ""),
+      queueInsert: (file, name, text) => this.queueInboxPhoto(file, name, text),
+      listNotes: (n) => this.app.vault.getMarkdownFiles()
+        .filter((f) => this.isInFolder(f, this.settings.journalFolder))
         .sort((a, b) => Math.max(b.stat.ctime, b.stat.mtime) - Math.max(a.stat.ctime, a.stat.mtime))
         .slice(0, n * 3),
-      fileAt: (path) => { const f = plugin.app.vault.getAbstractFileByPath(path); return f instanceof TFile ? f : null; },
-      saveImage: (code, msgId, ext, buffer) => plugin.saveBotImage(code, msgId, ext, buffer),
+      fileAt: (path) => { const f = this.app.vault.getAbstractFileByPath(path); return f instanceof TFile ? f : null; },
+      saveImage: (code, msgId, ext, buffer) => this.saveBotImage(code, msgId, ext, buffer),
       notice: (text) => new Notice(text, 8000),
       log: (e) => console.error("[telegram-tlc-image]", e && e.message ? e.message.split(token).join("<token>") : e),
     });
@@ -722,7 +731,7 @@ module.exports = class TelegramTlcImagePlugin extends Plugin {
 
   /** Caption text of a photo waiting in the inbox (local storage of this computer, like the waiting photos) */
   captions() {
-    try { return JSON.parse(readSecret(this.app, "captions") || "{}"); } catch (e) { return {}; }
+    try { return JSON.parse(readSecret(this.app, "captions") || "{}"); } catch { return {}; }
   }
 
   captionOf(name) {
@@ -1080,7 +1089,7 @@ class TelegramTlcImageSettingTab extends PluginSettingTab {
         t.setPlaceholder("123456:ABC…").setValue(readSecret(this.app, "token"))
           .onChange((v) => writeSecret(this.app, "token", v.trim()));
       })
-      .addButton((b) => b.setButtonText("Apply").onClick(() => { this.plugin.startBot(); setTimeout(() => this.display(), 1500); }));
+      .addButton((b) => b.setButtonText("Apply").onClick(() => { this.plugin.startBot(); window.setTimeout(() => this.display(), 1500); }));
     const pairing = this.plugin.pairing && this.plugin.pairing.until > Date.now() ? this.plugin.pairing : null;
     new Setting(el).setName("Pair your Telegram account")
       .setDesc(pairing ? `Send to your bot within 10 minutes:  /start ${pairing.code}` : "Shows a one-time code; sending it to the bot adds your Telegram account to the allowed users.")

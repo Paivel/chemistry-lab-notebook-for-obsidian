@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 — 2026-12-12
+Prepared for the Obsidian community directory (its warnings); the bot, the TLC table and the notes work as before.
+- The bot's pauses and the settings' refresh use the window's timers (pop-out windows).
+- File names and links from Telegram are checked for control characters with a small function instead of a control-character regular expression (same result).
+- No alias of `this`; errors that are deliberately ignored are caught without an unused variable.
+
 ## 1.3.1 — 2026-11-10
 - A chosen reaction wins over the caption: a photo sent after choosing a reaction goes to that reaction whatever its caption says, and the whole caption goes under the photo. Before, a caption starting with a number (`2 SM`) was read as reaction `PAS_2` with a default project, and a caption with another code went to that reaction.
 - A photo sent as a reply to the bot's message *Send the photo … for A_122.* goes to A_122, also after the choice was used for an earlier photo.
