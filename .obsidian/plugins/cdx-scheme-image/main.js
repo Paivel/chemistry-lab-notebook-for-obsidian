@@ -525,7 +525,6 @@ function readRd(cdxmlText) {
 // document (ChemDraw keeps such tags when it saves the file again)
 function readRdCdx(buf) {
   try {
-    const X = __require("shared/cdx/cdx-reader.js");
     let rd = null;
     (function find(o) {
       for (const c of o.children) {
@@ -2387,7 +2386,8 @@ function resolveLabel(label, outer) {
   return null;
 }
 
-module.exports = { substituent, reagent, reagentStructure, parseAgentText, resolveLabel, isCaption, hasAdductDot, standaloneLabel, LOOKUP_SOURCE: { name: DATA.source, commit: DATA.commit, license: DATA.license } };
+const LOOKUP_SOURCE = { name: DATA.source, commit: DATA.commit, license: DATA.license };
+module.exports = { substituent, reagent, reagentStructure, parseAgentText, resolveLabel, isCaption, hasAdductDot, standaloneLabel, LOOKUP_SOURCE };
 
 };
 __modules["cdx-scheme-image/src/mass.js"] = function (module, exports) {
@@ -2395,6 +2395,8 @@ __modules["cdx-scheme-image/src/mass.js"] = function (module, exports) {
 // Exact mass and isotope pattern of a molecular formula ("C7H6O3"), as ChemDraw's Analysis window shows them:
 // Exact Mass = most abundant isotope of each element; m/z = isotopologue peaks relative to the highest one.
 // Isotope masses and abundances: IUPAC/CIAAW (representative isotopic composition).
+
+const { resolveLabel } = __require("shared/cdx/abbreviations.js");
 
 const ISOTOPES = {
   H: [[1.00782503207, 0.999885], [2.0141017778, 0.000115]],
@@ -2571,7 +2573,6 @@ function counterIon(label) {
     .replace(/[₀-₉]/g, (d) => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(d)));
   if (!key) return null;
   try {
-    const { resolveLabel } = __require("shared/cdx/abbreviations.js");
     const r = resolveLabel(key);
     const atoms = r && r.group && r.group.atoms;
     const charge = atoms ? atoms.reduce((t, a) => t + (a.charge || 0), 0) : 0;
@@ -2604,8 +2605,6 @@ function cationFormula(saltFormula, labels) {
   return charge ? `${body}${Math.abs(charge) > 1 ? Math.abs(charge) : ''}${charge > 0 ? '+' : '-'}` : body;
 }
 
-module.exports = { ISOTOPES, parseFormula, massSpectrum, massLines, cationFormula, counterIon };
-
 /**
  * Caption lines for the picture under the structure, as ChemDraw writes them:
  * "Chemical Formula: C7H6O3" (digits subscript, charge superscript), "Exact Mass: …", "m/z: …" (wrapped).
@@ -2634,7 +2633,7 @@ function massCaption(formulaText, { maxChars = 60, minPercent = 1 } = {}) {
   return lines;
 }
 
-module.exports.massCaption = massCaption;
+module.exports = { ISOTOPES, parseFormula, massSpectrum, massLines, cationFormula, counterIon, massCaption };
 
 };
 __modules["shared/cdx/cdxml-to-cdx.js"] = function (module, exports) {
