@@ -14,6 +14,7 @@ Each version of the vault is a GitHub release with two archives: `Chemistry-Lab-
 - Template Guard 1.4.2: small code changes after its review in the Obsidian community directory, where it is now published; nothing changes for the user.
 - ELN Archive Export 1.7.3: prepared for the Obsidian community directory (styles in `styles.css`, no HTML written from text, Node modules loaded once, window timers); archives unchanged.
 - README and `docs/updating.md`: archive names of v1.0, link to the latest release.
+- README, docs/updating.md: all the notebook's own plugins are in Obsidian's community plugin directory and update from there (only Chronology Custom from the Plugins-update archive); for a new notebook download the whole vault.
 
 ## v1.0 — 2026-12-05
 

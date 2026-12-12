@@ -79,6 +79,8 @@ Full examples: [reaction note exported to PDF](docs/examples/reaction%20note%20e
 
 ## Installation
 
+The first time, download the whole vault: besides the notebook's own plugins it brings the templates, the configured community plugins and their settings. The notebook's own plugins are also listed one by one in Obsidian's community plugin directory; install one of them on its own only if you do not need the rest of the notebook.
+
 1. Install [Obsidian](https://obsidian.md/) 1.14 or later (desktop app; several of the included community plugins — QuickAdd, Templater, Meta Bind, Dataview Serializer — do not run on versions before 1.13).
 2. Download `Chemistry-Lab-Notebook-v1.0.zip` (or the archive of a newer version) from the [latest release](https://github.com/Paivel/chemistry-lab-notebook-for-obsidian/releases/latest) and extract it to a local folder, OneDrive, or another synchronized location. *Code → Download ZIP* gives the same vault with changes not yet released.
 3. Open the extracted folder as an Obsidian vault.
@@ -90,7 +92,7 @@ The required plugin folders and their settings are included in the vault. The on
 
 ### Updating an existing vault
 
-An update replaces program files only; your notes and settings stay. Plugins from the community directory update in *Settings → Community plugins → Check for updates*; the notebook's own plugins do so once they are listed there, and until then from the `Plugins-update-v1.0.zip` archive (or that of a newer version) of the [latest release](https://github.com/Paivel/chemistry-lab-notebook-for-obsidian/releases/latest); Chronology Custom always comes from this archive. Changed templates, scripts and notes are listed in [CHANGELOG.md](CHANGELOG.md). Step by step: [docs/updating.md](docs/updating.md).
+An update replaces program files only; your notes and settings stay. The plugins — the community ones and the notebook's own, which are in the community directory too — update in *Settings → Community plugins → Check for updates*. Only Chronology Custom (a modified build, not in the directory) comes from the `Plugins-update-v1.0.zip` archive (or that of a newer version) of the [latest release](https://github.com/Paivel/chemistry-lab-notebook-for-obsidian/releases/latest). Changed templates, scripts and notes are listed in [CHANGELOG.md](CHANGELOG.md). Step by step: [docs/updating.md](docs/updating.md).
 
 ### Plugins developed for this workflow
 
