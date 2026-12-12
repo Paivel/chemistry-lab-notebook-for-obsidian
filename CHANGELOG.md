@@ -10,6 +10,7 @@ Each version of the vault is a GitHub release with two archives: `Chemistry-Lab-
 - Kanban Day Planner 0.1.3: small code and style changes for the Obsidian community directory; the board and the Today panel look and work as before.
 - TLC Photo Inbox 1.3.2: small code changes for the Obsidian community directory; the bot and the TLC table work as before.
 - NMR Downloader 1.8.9: small code changes for the Obsidian community directory; downloads and opening the spectra work as before.
+- Open Files Directly 0.1.1 (off unless turned on): a small code change for the Obsidian community directory; links open as before.
 - Template Guard 1.4.2: small code changes after its review in the Obsidian community directory, where it is now published; nothing changes for the user.
 - ELN Archive Export 1.7.3: prepared for the Obsidian community directory (styles in `styles.css`, no HTML written from text, Node modules loaded once, window timers); archives unchanged.
 - README and `docs/updating.md`: archive names of v1.0, link to the latest release.

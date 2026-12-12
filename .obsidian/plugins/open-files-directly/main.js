@@ -90,9 +90,10 @@ class OpenFilesDirectlyPlugin extends Plugin {
       return;
     }
     const hadOwn = Object.prototype.hasOwnProperty.call(app, 'openWithDefaultApp');
-    const plugin = this;
+    const opensDirectly = (path) => this.opensDirectly(path);
+    // a plain function, so Obsidian's own `this` (the app) reaches the original method
     const wrapper = function (path, direct, ...rest) {
-      return original.call(this, path, direct || plugin.opensDirectly(path), ...rest);
+      return original.call(this, path, direct || opensDirectly(path), ...rest);
     };
     app.openWithDefaultApp = wrapper;
     this.register(() => {
