@@ -5,7 +5,7 @@ Each version of the vault is a GitHub release with two archives: `Chemistry-Lab-
 ## Unreleased
 
 - Reactio Draw plugin 0.12.0 with Reactio Draw 1.17 (η bonds to metals, dative bonds, Figure for LaTeX, label font sizes).
-- Chemistry Word Report 1.2.5: small code changes for the Obsidian community directory; reports are unchanged.
+- Chemistry Word Report 1.2.6: small code changes for the Obsidian community directory, including two removed Internet Explorer code paths in the bundled docx library (see THIRD_PARTY_LICENSES/SOURCES.md); reports are unchanged.
 - CDX Scheme Image 1.8.16 and Reaction Structure Search 1.9.13: small code changes for the Obsidian community directory; pictures, search and exports are unchanged. CDX Scheme Image is described as drawing .cdx and .cdxml files (Reactio Draw, ChemDraw).
 - Template Guard 1.4.2: small code changes after its review in the Obsidian community directory, where it is now published; nothing changes for the user.
 - ELN Archive Export 1.7.2: prepared for the Obsidian community directory (styles in `styles.css`, no HTML written from text); archives unchanged.
