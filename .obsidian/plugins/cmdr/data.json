@@ -55,6 +55,12 @@
       "icon": "lucide-arrow-down-circle",
       "name": "Reaction Structure Search: Export ORD dataset from current table",
       "mode": "any"
+    },
+    {
+      "id": "eln-archive-export:backup",
+      "icon": "lucide-hard-drive",
+      "name": "ELN Archive Export: Back up journal (HTML)",
+      "mode": "any"
     }
   ],
   "rightRibbon": [],

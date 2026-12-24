@@ -16,7 +16,7 @@ To update later: *Settings → Community plugins → Check for updates* updates 
 >
 > If a virus or hardware failure damages your files, they may be lost permanently. To prevent data loss, **back up your files to an external drive (SSD or USB flash drive) at least once a month**.
 >
-> A **backup reminder** (ELN Archive Export) appears on the **first Sunday of every month at 10:00**. **Back up now** saves a copy of the **Journal** that opens in any browser (with the original pictures, reaction and spectrum files) next to the vault folder; then copy it to an external drive. To keep templates and settings too, copy the whole vault folder. Frequency, time and folders: *Settings → ELN Archive Export*.
+> A **backup reminder** (ELN Archive Export) appears on the **first Sunday of every month at 10:00**. **Back up now** saves a copy of the **Journal** that opens in any browser (with the original pictures, reaction and spectrum files) next to the vault folder; then copy it to an external drive. To back up at any other time, click the hard-drive button in the left ribbon (**Back up journal**). To keep templates and settings too, copy the whole vault folder. Frequency, time and folders: *Settings → ELN Archive Export*.
 
 For free file synchronization, you can use OneDrive or another cloud service.
 
